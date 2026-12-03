@@ -1,6 +1,6 @@
 # Join another application to the shared token
 
-Follow this list so a person who is already signed in on the portal can open a new application without a second password, and so that application uses the same person. The filled Meerkat example is `apps/meerkat/adimlar.md`. The Turkish copy of this list is `apps/token-exchange/yeni-uygulama.md`. How the token moves from the portal to an application is in `apps/token-exchange/aciklama.md`.
+Follow this list so a person who is already signed in on the portal can open a new application without a second password, and so that application uses the same person. The filled Meerkat example is `apps/meerkat/adimlar.md`. The Turkish copy of this list is `apps/token-exchange/yeni-uygulama.md`. The short checklist is `apps/token-exchange/add-an-app-checklist.md`. How the token moves from the portal to an application is in `apps/token-exchange/aciklama.md`.
 
 Order matters. A later step does not work until the one above it is done. Below, `{id}` is the client and button name (`meerkat`), and `{prefix}` is the browser path (`/meerkat`).
 
