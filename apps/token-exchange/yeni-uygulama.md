@@ -1,6 +1,6 @@
 # Yeni bir uygulamayı ortak jotona bağlama
 
-Bu liste, portalde giriş yapmış kişinin yeni bir uygulamayı ikinci şifre olmadan açması ve o uygulamada aynı kişinin hesabının kullanılması içindir. Meerkat için doldurulmuş örnek `apps/meerkat/adimlar.md` dosyasındadır. Jetonun portalden uygulamaya gidişi `apps/token-exchange/aciklama.md` içindedir.
+Bu liste, portalde giriş yapmış kişinin yeni bir uygulamayı ikinci şifre olmadan açması ve o uygulamada aynı kişinin hesabının kullanılması içindir. Aynı listenin İngilizcesi `apps/token-exchange/add-an-app.md` dosyasındadır. Meerkat için doldurulmuş örnek `apps/meerkat/adimlar.md` dosyasındadır. Jetonun portalden uygulamaya gidişi `apps/token-exchange/aciklama.md` içindedir.
 
 Sıra önemlidir. Üstteki adım bitmeden alttaki çalışmaz. Aşağıda `{id}` istemci ve düğme adıdır (`meerkat`), `{onek}` tarayıcı yoludur (`/meerkat`).
 
