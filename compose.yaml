@@ -97,7 +97,7 @@ services:
       - "traefik.http.middlewares.common-token.forwardauth.trustForwardHeader=true"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.Content-Security-Policy=frame-ancestors 'self' http://common.localhost"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.X-Frame-Options="
-      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`)"
+      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`)"
       - "traefik.http.routers.portal.entrypoints=web"
       - "traefik.http.routers.portal.priority=1"
       - "traefik.http.routers.portal.service=portal"
@@ -580,6 +580,47 @@ services:
       - "traefik.http.services.mentingo.loadbalancer.server.port=8080"
     restart: unless-stopped
 
+  meerkat:
+    image: ghcr.io/meerkatcrm/meerkat-crm:latest
+    container_name: common-meerkat
+    environment:
+      JWT_SECRET_KEY: commonauth-meerkat-jwt-secret-change-me
+      FRONTEND_URL: http://common.localhost/meerkat
+      OIDC_PROVIDER_URL: http://common.localhost/auth/realms/common
+      OIDC_CLIENT_ID: meerkat
+      OIDC_CLIENT_SECRET: meerkat-secret
+      OIDC_PROVIDER_NAME: Common
+      OIDC_AUTO_PROVISION: "true"
+      OIDC_TRUST_EMAIL: "true"
+      DISABLE_PASSWORD_LOGIN: "true"
+      COOKIE_SECURE: "false"
+    volumes:
+      - meerkat-data:/app/data
+      - meerkat-photos:/app/static/photos
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    restart: unless-stopped
+
+  meerkat-proxy:
+    image: nginx:1.27-alpine
+    container_name: common-meerkat-proxy
+    depends_on:
+      - meerkat
+    volumes:
+      - ./apps/meerkat/proxy.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./apps/meerkat/boot.js:/etc/nginx/meerkat-boot.js:ro
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=common-net"
+      - "traefik.http.routers.meerkat.rule=Host(`common.localhost`) && PathPrefix(`/meerkat`)"
+      - "traefik.http.routers.meerkat.entrypoints=web"
+      - "traefik.http.routers.meerkat.priority=50"
+      - "traefik.http.routers.meerkat.middlewares=common-token@docker,frame@docker"
+      - "traefik.http.routers.meerkat.service=meerkat-proxy"
+      - "traefik.http.services.meerkat-proxy.loadbalancer.server.port=8080"
+    restart: unless-stopped
+
 networks:
   default:
     name: common-net
@@ -597,3 +638,5 @@ volumes:
   mentingo-redis-data:
   mentingo-rustfs-data:
   mentingo-uploads:
+  meerkat-data:
+  meerkat-photos:

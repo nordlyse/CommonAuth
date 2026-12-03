@@ -13,7 +13,8 @@ public class AudienceCatalog {
             new Audience("crm", "CRM", "/crm/", "http://crm:3001"),
             new Audience("clearflask", "ClearFlask", "/clearflask/", "http://clearflask-server:8080"),
             new Audience("alexandrie", "Alexandrie", "/alexandrie/", "http://alexandrie-backend:8201"),
-            new Audience("mentingo", "Mentingo", "/mentingo/", "http://mentingo-api:3000")
+            new Audience("mentingo", "Mentingo", "/mentingo/", "http://mentingo-api:3000"),
+            new Audience("meerkat", "Meerkat", "/meerkat/", "http://meerkat:8080")
     );
 
     public List<Audience> all() {
@@ -44,6 +45,9 @@ public class AudienceCatalog {
         }
         if (path.startsWith("/sharkord")) {
             return find("sharkord");
+        }
+        if (path.startsWith("/meerkat")) {
+            return find("meerkat");
         }
         return Optional.empty();
     }

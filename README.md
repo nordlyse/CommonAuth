@@ -11,7 +11,7 @@ The browser uses one host, `common.localhost`, the same way core-app keeps its s
 - **Traefik 3.0** routes every request on `common.localhost`.
 - **Keycloak 26.4.2** holds the realm `common` under `/auth`.
 - **token-exchange** in `apps/token-exchange` is the sign-in page and the Java service that swaps tokens.
-- **Sharkord**, **CRM**, **ClearFlask**, **Alexandrie**, and **Mentingo** are the systems behind that host.
+- **Sharkord**, **CRM**, **ClearFlask**, **Alexandrie**, **Mentingo**, and **Meerkat** are the systems behind that host.
 
 ## Addresses
 
@@ -26,10 +26,11 @@ Open [http://common.localhost](http://common.localhost). Sign in as `demo` / `de
 | `/clearflask/` | ClearFlask |
 | `/alexandrie/` | Alexandrie |
 | `/mentingo/` | Mentingo |
+| `/meerkat/` | Meerkat CRM |
 
 After sign-in the page lists those systems. Choosing one keeps you on the same page and loads that system in the frame. Traefik asks the Java service for a bearer token on each of those paths. The service exchanges the sign-in token for that system's audience and returns `Authorization`.
 
-Sharkord, CRM, ClearFlask, and Mentingo open with the account that is already signed in, so the frame does not ask for another password. The exchanged token is attached to their requests from this host.
+Sharkord, CRM, ClearFlask, Mentingo, and Meerkat open with the account that is already signed in, so the frame does not ask for another password. The exchanged token is attached to their requests from this host. Meerkat then signs that same person in through Keycloak OIDC and keeps its own session cookie. The steps are in `apps/meerkat/adimlar.md`.
 
 A signed-in caller can ask the Java service to call another system with the exchanged token:
 

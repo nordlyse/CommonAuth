@@ -1,4 +1,4 @@
-const appPrefixes = ["/sharkord", "/clearflask", "/alexandrie", "/crm", "/mentingo"];
+const appPrefixes = ["/sharkord", "/clearflask", "/alexandrie", "/crm", "/mentingo", "/meerkat"];
 const prefixByClient = new Map();
 const navPrefixByClient = new Map();
 const ownedPrefixes = [
@@ -15,6 +15,7 @@ const ownedPrefixes = [
   "/crm-api",
   "/mentingo",
   "/mentingo-api",
+  "/meerkat",
   "/api/auth"
 ];
 
@@ -34,7 +35,7 @@ self.addEventListener("fetch", function (event) {
   const prefix = appPrefix(url.pathname);
   if (prefix) {
     remember(event, prefix);
-    if ((prefix === "/clearflask" || prefix === "/alexandrie") && event.request.mode === "navigate" && event.request.method === "GET") {
+    if (event.request.mode === "navigate" && event.request.method === "GET" && (prefix === "/clearflask" || prefix === "/alexandrie" || meerkatShell(prefix, url.pathname))) {
       event.respondWith(appDocument(event, prefix));
     }
     return;
@@ -66,6 +67,10 @@ function owned(pathname) {
 
 function portalPath(pathname) {
   return pathname === "/" || pathname === "/login" || pathname.startsWith("/login/");
+}
+
+function meerkatShell(prefix, pathname) {
+  return prefix === "/meerkat" && pathname.indexOf("/meerkat/api") !== 0 && pathname.indexOf("/meerkat/carddav") !== 0 && pathname.indexOf("/meerkat/health") !== 0;
 }
 
 function appPrefix(pathname) {

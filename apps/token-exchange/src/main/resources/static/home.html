@@ -97,7 +97,7 @@
     }
 
     const scopeReady = ("serviceWorker" in navigator)
-      ? navigator.serviceWorker.register("/prefix-scope.js?v=18").then(function () { return navigator.serviceWorker.ready; })
+      ? navigator.serviceWorker.register("/prefix-scope.js?v=19").then(function () { return navigator.serviceWorker.ready; })
       : Promise.resolve();
 
     async function openSystem(item, button) {
@@ -133,6 +133,9 @@
       if (item.id === "alexandrie") {
         const started = await startAlexandrie();
         if (started) return started;
+      }
+      if (item.id === "meerkat") {
+        return startMeerkat();
       }
       return item.path;
     }
@@ -246,6 +249,10 @@
       }
       await markAlexandrieSignedIn();
       return "/alexandrie/dashboard";
+    }
+
+    function startMeerkat() {
+      return "/meerkat/api/v1/auth/oidc/login";
     }
 
     async function startMentingo(session) {
