@@ -156,6 +156,23 @@
       "webOrigins": [
         "http://common.localhost"
       ]
+    },
+    {
+      "clientId": "videocall",
+      "name": "Videocall",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "videocall-secret",
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": true,
+      "redirectUris": [
+        "http://common.localhost/videocall-api/login/callback"
+      ],
+      "webOrigins": [
+        "http://common.localhost"
+      ]
     }
   ],
   "users": [

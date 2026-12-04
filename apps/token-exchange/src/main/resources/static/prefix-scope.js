@@ -1,4 +1,4 @@
-const appPrefixes = ["/sharkord", "/clearflask", "/alexandrie", "/crm", "/mentingo", "/meerkat"];
+const appPrefixes = ["/sharkord", "/clearflask", "/alexandrie", "/crm", "/mentingo", "/meerkat", "/videocall", "/videocall-api"];
 const prefixByClient = new Map();
 const navPrefixByClient = new Map();
 const ownedPrefixes = [
@@ -16,6 +16,8 @@ const ownedPrefixes = [
   "/mentingo",
   "/mentingo-api",
   "/meerkat",
+  "/videocall",
+  "/videocall-api",
   "/api/auth"
 ];
 
@@ -35,7 +37,7 @@ self.addEventListener("fetch", function (event) {
   const prefix = appPrefix(url.pathname);
   if (prefix) {
     remember(event, prefix);
-    if (event.request.mode === "navigate" && event.request.method === "GET" && (prefix === "/clearflask" || prefix === "/alexandrie" || meerkatShell(prefix, url.pathname))) {
+    if (event.request.mode === "navigate" && event.request.method === "GET" && (prefix === "/clearflask" || prefix === "/alexandrie" || meerkatShell(prefix, url.pathname) || prefix === "/videocall")) {
       event.respondWith(appDocument(event, prefix));
     }
     return;

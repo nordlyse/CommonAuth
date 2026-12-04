@@ -97,7 +97,7 @@ services:
       - "traefik.http.middlewares.common-token.forwardauth.trustForwardHeader=true"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.Content-Security-Policy=frame-ancestors 'self' http://common.localhost"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.X-Frame-Options="
-      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`)"
+      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`)"
       - "traefik.http.routers.portal.entrypoints=web"
       - "traefik.http.routers.portal.priority=1"
       - "traefik.http.routers.portal.service=portal"
@@ -621,6 +621,80 @@ services:
       - "traefik.http.services.meerkat-proxy.loadbalancer.server.port=8080"
     restart: unless-stopped
 
+  videocall-db:
+    image: postgres:17-alpine
+    container_name: common-videocall-db
+    environment:
+      POSTGRES_USER: videocall
+      POSTGRES_PASSWORD: videocall
+      POSTGRES_DB: videocall
+    volumes:
+      - videocall-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U videocall -d videocall"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  videocall-api:
+    image: securityunion/videocall-meeting-api:latest
+    container_name: common-videocall-api
+    environment:
+      DATABASE_URL: postgres://videocall:videocall@videocall-db:5432/videocall?sslmode=disable
+      JWT_SECRET: commonauth-videocall-jwt-secret-change-me
+      COOKIE_SECURE: "false"
+      COOKIE_NAME: videocall_session
+      OAUTH_CLIENT_ID: videocall
+      OAUTH_SECRET: videocall-secret
+      OAUTH_ISSUER: http://common.localhost/auth/realms/common
+      OAUTH_REDIRECT_URL: http://common.localhost/videocall-api/login/callback
+      OAUTH_SCOPES: openid email profile
+      AFTER_LOGIN_URL: http://common.localhost/videocall/
+      ALLOWED_REDIRECT_URLS: http://common.localhost/videocall/
+      CORS_ALLOWED_ORIGIN: http://common.localhost
+    depends_on:
+      videocall-db:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    restart: unless-stopped
+
+  videocall-ui:
+    image: securityunion/videocall-dioxus-ui:latest
+    container_name: common-videocall-ui
+    environment:
+      API_BASE_URL: http://common.localhost/videocall-api
+      ENABLE_OAUTH: "true"
+      OAUTH_PROVIDER: ""
+      WEBTRANSPORT_ENABLED: "false"
+    restart: unless-stopped
+
+  videocall-proxy:
+    image: nginx:1.27-alpine
+    container_name: common-videocall-proxy
+    depends_on:
+      - videocall-api
+      - videocall-ui
+    volumes:
+      - ./apps/videocall/proxy.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./apps/videocall/boot.js:/etc/nginx/videocall-boot.js:ro
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=common-net"
+      - "traefik.http.routers.videocall-api.rule=Host(`common.localhost`) && PathPrefix(`/videocall-api`)"
+      - "traefik.http.routers.videocall-api.entrypoints=web"
+      - "traefik.http.routers.videocall-api.priority=60"
+      - "traefik.http.routers.videocall-api.middlewares=common-token@docker,frame@docker"
+      - "traefik.http.routers.videocall-api.service=videocall-proxy"
+      - "traefik.http.routers.videocall.rule=Host(`common.localhost`) && PathPrefix(`/videocall`)"
+      - "traefik.http.routers.videocall.entrypoints=web"
+      - "traefik.http.routers.videocall.priority=50"
+      - "traefik.http.routers.videocall.middlewares=common-token@docker,frame@docker"
+      - "traefik.http.routers.videocall.service=videocall-proxy"
+      - "traefik.http.services.videocall-proxy.loadbalancer.server.port=8080"
+    restart: unless-stopped
+
 networks:
   default:
     name: common-net
@@ -640,3 +714,4 @@ volumes:
   mentingo-uploads:
   meerkat-data:
   meerkat-photos:
+  videocall-db-data:
