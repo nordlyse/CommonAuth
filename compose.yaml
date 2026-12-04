@@ -653,6 +653,25 @@ services:
       AFTER_LOGIN_URL: http://common.localhost/videocall/
       ALLOWED_REDIRECT_URLS: http://common.localhost/videocall/
       CORS_ALLOWED_ORIGIN: http://common.localhost
+    command:
+      - /bin/sh
+      - -c
+      - |
+        ready=0
+        attempt=0
+        while [ "$$attempt" -lt 60 ]; do
+          if wget -q -O /dev/null http://common.localhost/auth/realms/common/.well-known/openid-configuration; then
+            ready=1
+            break
+          fi
+          attempt=$$((attempt + 1))
+          sleep 3
+        done
+        if [ "$$ready" -ne 1 ]; then
+          echo "Keycloak discovery was not ready" >&2
+          exit 1
+        fi
+        cd /app/dbmate && dbmate wait && dbmate up && exec meeting-api
     depends_on:
       videocall-db:
         condition: service_healthy
