@@ -13,26 +13,24 @@ The browser uses one host, `common.localhost`, the same way core-app keeps its s
 - **token-exchange** in `apps/token-exchange` is the sign-in page and the Java service that swaps tokens.
 - **Sharkord**, **CRM**, **ClearFlask**, **Alexandrie**, **Mentingo**, **Meerkat**, **Videocall**, and **GlitchTip** are the systems behind that host.
 
-## Addresses
+## Systems
 
-Open [http://common.localhost](http://common.localhost). Sign in as `demo` / `demo` or `admin` / `admin`.
+Open [http://common.localhost](http://common.localhost) and sign in as `demo` / `demo` or `admin` / `admin`. The page lists every system. Choosing one stays on this host and loads that system in the frame. Traefik asks the Java service for a bearer token, and the service exchanges the sign-in token for that system's audience. The frame does not ask for another password.
 
-| Path | System |
-| --- | --- |
-| `/` | Sign-in page |
-| `/auth` | Keycloak. Admin `admin` / `admin` |
-| `/sharkord/` | Sharkord |
-| `/crm/` | Comp AI CRM |
-| `/clearflask/` | ClearFlask |
-| `/alexandrie/` | Alexandrie |
-| `/mentingo/` | Mentingo |
-| `/meerkat/` | Meerkat CRM |
-| `/videocall/` | Videocall |
-| `/glitchtip/` | GlitchTip |
+| System | URL | What it does |
+| --- | --- | --- |
+| Sign-in page | [http://common.localhost/](http://common.localhost/) | One sign-in for every system on this host |
+| Keycloak | [http://common.localhost/auth](http://common.localhost/auth) | Realm `common`. Console admin is `admin` / `admin` |
+| Sharkord | [http://common.localhost/sharkord/](http://common.localhost/sharkord/) | Chat. The same person is signed in. Voice also uses `40000/tcp` and `40000/udp` |
+| CRM | [http://common.localhost/crm/](http://common.localhost/crm/) | Comp AI CRM. The same person is signed in. API at `/crm-api` |
+| ClearFlask | [http://common.localhost/clearflask/](http://common.localhost/clearflask/) | Feedback board. The same person is signed in |
+| Alexandrie | [http://common.localhost/alexandrie/](http://common.localhost/alexandrie/) | Notes. The same person is signed in. API at `/alexandrie-api`, files at `/alexandrie-files` |
+| Mentingo | [http://common.localhost/mentingo/](http://common.localhost/mentingo/) | Learning app. The same person is signed in. API at `/mentingo-api` |
+| Meerkat | [http://common.localhost/meerkat/](http://common.localhost/meerkat/) | CRM. Keycloak OIDC signs in that same person and keeps a Meerkat session |
+| Videocall | [http://common.localhost/videocall/](http://common.localhost/videocall/) | Meetings. Keycloak OIDC signs in that same person. API at `/videocall-api`. The people list shows who is online, and a double-click starts a two-person meeting |
+| GlitchTip | [http://common.localhost/glitchtip/](http://common.localhost/glitchtip/) | Error tracking. Keycloak OIDC signs in that same person. The profile name is the portal username, `admin` or `demo` |
 
-After sign-in the page lists those systems. Choosing one keeps you on the same page and loads that system in the frame. Traefik asks the Java service for a bearer token on each of those paths. The service exchanges the sign-in token for that system's audience and returns `Authorization`.
-
-Sharkord, CRM, ClearFlask, Mentingo, Meerkat, Videocall, and GlitchTip open with the account that is already signed in, so the frame does not ask for another password. The exchanged token is attached to their requests from this host. Meerkat, Videocall, and GlitchTip then sign that same person in through Keycloak OIDC and keep their own session cookie. The steps for another system are in `apps/token-exchange/add-an-app.md`.
+Meerkat, Videocall, and GlitchTip keep their own session cookie after the OIDC sign-in. The steps for another system are in `apps/token-exchange/add-an-app.md`.
 
 A signed-in caller can ask the Java service to call another system with the exchanged token:
 
