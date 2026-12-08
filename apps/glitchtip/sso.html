@@ -8,6 +8,7 @@
   <p>Signing in…</p>
   <script>
     (async function () {
+      localStorage.setItem("isAuthenticated", "true");
       await fetch("/glitchtip/_allauth/browser/v1/config", { credentials: "include" });
       var match = document.cookie.match(/(?:^|; )csrftoken=([^;]*)/);
       var token = match ? decodeURIComponent(match[1]) : "";

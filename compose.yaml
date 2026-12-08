@@ -769,12 +769,14 @@ services:
       EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
       EMAIL_ENABLED: "false"
       DEFAULT_FROM_EMAIL: glitchtip@common.localhost
+      PYTHONPATH: /opt/commonauth
     command:
       - /bin/sh
       - -c
       - python manage.py init_database && python /opt/commonauth/oidc.py && SKIP_INIT=true exec ./bin/start.sh
     volumes:
       - ./apps/glitchtip/oidc.py:/opt/commonauth/oidc.py:ro
+      - ./apps/glitchtip/sitecustomize.py:/opt/commonauth/sitecustomize.py:ro
     depends_on:
       glitchtip-db:
         condition: service_healthy
