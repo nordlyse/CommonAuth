@@ -97,7 +97,7 @@ services:
       - "traefik.http.middlewares.common-token.forwardauth.trustForwardHeader=true"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.Content-Security-Policy=frame-ancestors 'self' http://common.localhost"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.X-Frame-Options="
-      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`)"
+      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`)"
       - "traefik.http.routers.portal.entrypoints=web"
       - "traefik.http.routers.portal.priority=1"
       - "traefik.http.routers.portal.service=portal"
@@ -734,6 +734,73 @@ services:
       - "traefik.http.services.videocall-proxy.loadbalancer.server.port=8080"
     restart: unless-stopped
 
+  glitchtip-db:
+    image: postgres:17-alpine
+    container_name: common-glitchtip-db
+    environment:
+      POSTGRES_USER: glitchtip
+      POSTGRES_PASSWORD: glitchtip
+      POSTGRES_DB: glitchtip
+    volumes:
+      - glitchtip-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glitchtip -d glitchtip"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  glitchtip:
+    image: glitchtip/glitchtip:7.0.1
+    container_name: common-glitchtip
+    environment:
+      SECRET_KEY: commonauth-glitchtip-secret-change-me
+      DATABASE_URL: postgres://glitchtip:glitchtip@glitchtip-db:5432/glitchtip
+      VALKEY_URL: ""
+      GLITCHTIP_DOMAIN: http://common.localhost/glitchtip
+      BASE_PATH: /glitchtip
+      CSRF_TRUSTED_ORIGINS: http://common.localhost
+      SESSION_COOKIE_SECURE: "false"
+      CSRF_COOKIE_SECURE: "false"
+      ENABLE_USER_REGISTRATION: "false"
+      ENABLE_SOCIAL_APPS_USER_REGISTRATION: "true"
+      ENABLE_ORGANIZATION_CREATION: "true"
+      SOCIAL_AUTH_BLOCK_PRIVATE_IPS: "false"
+      EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
+      EMAIL_ENABLED: "false"
+      DEFAULT_FROM_EMAIL: glitchtip@common.localhost
+    command:
+      - /bin/sh
+      - -c
+      - python manage.py init_database && python /opt/commonauth/oidc.py && SKIP_INIT=true exec ./bin/start.sh
+    volumes:
+      - ./apps/glitchtip/oidc.py:/opt/commonauth/oidc.py:ro
+    depends_on:
+      glitchtip-db:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    restart: unless-stopped
+
+  glitchtip-proxy:
+    image: nginx:1.27-alpine
+    container_name: common-glitchtip-proxy
+    depends_on:
+      - glitchtip
+    volumes:
+      - ./apps/glitchtip/proxy.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./apps/glitchtip/sso.html:/etc/nginx/glitchtip-sso.html:ro
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=common-net"
+      - "traefik.http.routers.glitchtip.rule=Host(`common.localhost`) && PathPrefix(`/glitchtip`)"
+      - "traefik.http.routers.glitchtip.entrypoints=web"
+      - "traefik.http.routers.glitchtip.priority=50"
+      - "traefik.http.routers.glitchtip.middlewares=common-token@docker,frame@docker"
+      - "traefik.http.routers.glitchtip.service=glitchtip-proxy"
+      - "traefik.http.services.glitchtip-proxy.loadbalancer.server.port=8080"
+    restart: unless-stopped
+
 networks:
   default:
     name: common-net
@@ -754,3 +821,4 @@ volumes:
   meerkat-data:
   meerkat-photos:
   videocall-db-data:
+  glitchtip-db-data:

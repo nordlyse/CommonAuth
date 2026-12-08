@@ -173,6 +173,23 @@
       "webOrigins": [
         "http://common.localhost"
       ]
+    },
+    {
+      "clientId": "glitchtip",
+      "name": "GlitchTip",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "glitchtip-secret",
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": true,
+      "redirectUris": [
+        "http://common.localhost/glitchtip/accounts/oidc/keycloak/login/callback/"
+      ],
+      "webOrigins": [
+        "http://common.localhost"
+      ]
     }
   ],
   "users": [

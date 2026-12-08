@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>GlitchTip</title>
+</head>
+<body>
+  <p>Signing in…</p>
+  <script>
+    (async function () {
+      await fetch("/glitchtip/_allauth/browser/v1/config", { credentials: "include" });
+      var match = document.cookie.match(/(?:^|; )csrftoken=([^;]*)/);
+      var token = match ? decodeURIComponent(match[1]) : "";
+      var form = document.createElement("form");
+      form.method = "POST";
+      form.action = "/glitchtip/_allauth/browser/v1/auth/provider/redirect";
+      function field(name, value) {
+        var input = document.createElement("input");
+        input.type = "hidden";
+        input.name = name;
+        input.value = value;
+        form.appendChild(input);
+      }
+      field("csrfmiddlewaretoken", token);
+      field("provider", "keycloak");
+      field("process", "login");
+      field("callback_url", "/glitchtip/");
+      document.body.appendChild(form);
+      form.submit();
+    })();
+  </script>
+</body>
+</html>

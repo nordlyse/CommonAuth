@@ -15,7 +15,8 @@ public class AudienceCatalog {
             new Audience("alexandrie", "Alexandrie", "/alexandrie/", "http://alexandrie-backend:8201"),
             new Audience("mentingo", "Mentingo", "/mentingo/", "http://mentingo-api:3000"),
             new Audience("meerkat", "Meerkat", "/meerkat/", "http://meerkat:8080"),
-            new Audience("videocall", "Videocall", "/videocall/", "http://videocall-ui:80")
+            new Audience("videocall", "Videocall", "/videocall/", "http://videocall-ui:80"),
+            new Audience("glitchtip", "GlitchTip", "/glitchtip/", "http://glitchtip:8000")
     );
 
     public List<Audience> all() {
@@ -52,6 +53,9 @@ public class AudienceCatalog {
         }
         if (path.startsWith("/videocall")) {
             return find("videocall");
+        }
+        if (path.startsWith("/glitchtip")) {
+            return find("glitchtip");
         }
         return Optional.empty();
     }

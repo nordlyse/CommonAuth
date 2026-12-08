@@ -97,7 +97,7 @@
     }
 
     const scopeReady = ("serviceWorker" in navigator)
-      ? navigator.serviceWorker.register("/prefix-scope.js?v=20").then(function () { return navigator.serviceWorker.ready; })
+      ? navigator.serviceWorker.register("/prefix-scope.js?v=22").then(function () { return navigator.serviceWorker.ready; })
       : Promise.resolve();
 
     async function openSystem(item, button) {
@@ -139,6 +139,9 @@
       }
       if (item.id === "videocall") {
         return startVideocall();
+      }
+      if (item.id === "glitchtip") {
+        return startGlitchtip();
       }
       return item.path;
     }
@@ -260,6 +263,10 @@
 
     function startVideocall() {
       return "/videocall-api/login?returnTo=" + encodeURIComponent("http://common.localhost/videocall/");
+    }
+
+    function startGlitchtip() {
+      return "/glitchtip/sso";
     }
 
     async function startMentingo(session) {
