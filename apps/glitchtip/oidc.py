@@ -30,3 +30,7 @@ else:
     app.secret = "glitchtip-secret"
     app.settings = settings
 app.save()
+
+from portal_name import backfill_portal_names
+
+backfill_portal_names()

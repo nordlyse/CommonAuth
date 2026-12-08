@@ -777,6 +777,7 @@ services:
     volumes:
       - ./apps/glitchtip/oidc.py:/opt/commonauth/oidc.py:ro
       - ./apps/glitchtip/sitecustomize.py:/opt/commonauth/sitecustomize.py:ro
+      - ./apps/glitchtip/portal_name.py:/opt/commonauth/portal_name.py:ro
     depends_on:
       glitchtip-db:
         condition: service_healthy
