@@ -97,7 +97,7 @@
     }
 
     const scopeReady = ("serviceWorker" in navigator)
-      ? navigator.serviceWorker.register("/prefix-scope.js?v=23").then(function () { return navigator.serviceWorker.ready; })
+      ? navigator.serviceWorker.register("/prefix-scope.js?v=24").then(function () { return navigator.serviceWorker.ready; })
       : Promise.resolve();
 
     async function openSystem(item, button) {

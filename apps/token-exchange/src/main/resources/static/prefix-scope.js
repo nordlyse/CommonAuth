@@ -33,6 +33,9 @@ self.addEventListener("activate", function (event) {
 });
 
 self.addEventListener("fetch", function (event) {
+  if (event.request.cache === "only-if-cached" && event.request.mode !== "same-origin") {
+    return;
+  }
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) {
     return;
@@ -112,7 +115,11 @@ async function withAppPrefix(event, url) {
     prefix = appPrefix(new URL(event.request.referrer).pathname);
   }
   if (!prefix) {
-    return fetch(event.request);
+    try {
+      return await fetch(event.request);
+    } catch (error) {
+      return fetch(url.toString(), { credentials: "include", redirect: "follow", cache: "no-store" });
+    }
   }
   url.pathname = prefix + url.pathname;
   if (event.request.mode === "navigate") {
