@@ -272,7 +272,29 @@
       return "/glitchtip/sso?entry=" + Date.now();
     }
 
-    function startBoards() {
+    async function clearBoardsCache() {
+      if (!("serviceWorker" in navigator)) {
+        return;
+      }
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map(function (registration) {
+        if (registration.scope.indexOf("/4gaboards/") !== -1) {
+          return registration.unregister();
+        }
+      }));
+      if (!window.caches) {
+        return;
+      }
+      const keys = await caches.keys();
+      await Promise.all(keys.map(function (key) {
+        if (key.indexOf("4ga-boards") === 0) {
+          return caches.delete(key);
+        }
+      }));
+    }
+
+    async function startBoards() {
+      await clearBoardsCache();
       return "/4gaboards/auth/oidc?entry=" + Date.now();
     }
 
