@@ -97,7 +97,7 @@ services:
       - "traefik.http.middlewares.common-token.forwardauth.trustForwardHeader=true"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.Content-Security-Policy=frame-ancestors 'self' http://common.localhost"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.X-Frame-Options="
-      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`)"
+      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`) && !PathPrefix(`/4gaboards`)"
       - "traefik.http.routers.portal.entrypoints=web"
       - "traefik.http.routers.portal.priority=1"
       - "traefik.http.routers.portal.service=portal"
@@ -804,6 +804,76 @@ services:
       - "traefik.http.services.glitchtip-proxy.loadbalancer.server.port=8080"
     restart: unless-stopped
 
+  boards-db:
+    image: postgres:17-alpine
+    container_name: common-boards-db
+    environment:
+      POSTGRES_USER: boards
+      POSTGRES_PASSWORD: boards
+      POSTGRES_DB: boards
+    volumes:
+      - boards-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U boards -d boards"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  boards:
+    image: ghcr.io/rargames/4gaboards:latest
+    container_name: common-boards
+    environment:
+      BASE_URL: http://common.localhost/4gaboards
+      CLIENT_URL: http://common.localhost/4gaboards
+      SECRET_KEY: commonauth-boards-secret-change-me
+      DATABASE_URL: postgresql://boards:boards@boards-db:5432/boards
+      NODE_ENV: production
+      DEFAULT_ADMIN_USERNAME: admin
+      DEFAULT_ADMIN_EMAIL: admin@common.localhost
+      DEFAULT_ADMIN_NAME: Admin User
+      DEFAULT_ADMIN_PASSWORD: admin
+      DEFAULT_LOCAL_REGISTRATION_ENABLED: "false"
+      DEFAULT_SSO_REGISTRATION_ENABLED: "true"
+      DEFAULT_SYNC_SSO_DATA_ON_AUTH: "true"
+      OIDC_CLIENT_ID: 4gaboards
+      OIDC_CLIENT_SECRET: 4gaboards-secret
+      OIDC_ISSUER_URL: http://common.localhost/auth/realms/common
+      OIDC_AUTH_URL: http://common.localhost/auth/realms/common/protocol/openid-connect/auth
+      OIDC_TOKEN_URL: http://common.localhost/auth/realms/common/protocol/openid-connect/token
+      OIDC_USERINFO_URL: http://common.localhost/auth/realms/common/protocol/openid-connect/userinfo
+      OIDC_STATE_SECRET: commonauth-boards-oidc-state-change-me
+      OIDC_SKIP_ACCOUNT_SELECTION: "true"
+      OIDC_PKCE_ENABLED: "true"
+    volumes:
+      - boards-avatars:/app/public/user-avatars
+      - boards-backgrounds:/app/public/project-background-images
+      - boards-attachments:/app/private/attachments
+    depends_on:
+      boards-db:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    restart: unless-stopped
+
+  boards-proxy:
+    image: nginx:1.27-alpine
+    container_name: common-boards-proxy
+    depends_on:
+      - boards
+    volumes:
+      - ./apps/boards/proxy.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=common-net"
+      - "traefik.http.routers.boards.rule=Host(`common.localhost`) && PathPrefix(`/4gaboards`)"
+      - "traefik.http.routers.boards.entrypoints=web"
+      - "traefik.http.routers.boards.priority=50"
+      - "traefik.http.routers.boards.middlewares=common-token@docker,frame@docker"
+      - "traefik.http.routers.boards.service=boards-proxy"
+      - "traefik.http.services.boards-proxy.loadbalancer.server.port=8080"
+    restart: unless-stopped
+
 networks:
   default:
     name: common-net
@@ -825,3 +895,7 @@ volumes:
   meerkat-photos:
   videocall-db-data:
   glitchtip-db-data:
+  boards-db-data:
+  boards-avatars:
+  boards-backgrounds:
+  boards-attachments:

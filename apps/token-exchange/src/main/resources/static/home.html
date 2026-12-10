@@ -97,7 +97,7 @@
     }
 
     const scopeReady = ("serviceWorker" in navigator)
-      ? navigator.serviceWorker.register("/prefix-scope.js?v=22").then(function () { return navigator.serviceWorker.ready; })
+      ? navigator.serviceWorker.register("/prefix-scope.js?v=23").then(function () { return navigator.serviceWorker.ready; })
       : Promise.resolve();
 
     async function openSystem(item, button) {
@@ -142,6 +142,9 @@
       }
       if (item.id === "glitchtip") {
         return startGlitchtip();
+      }
+      if (item.id === "4gaboards") {
+        return startBoards();
       }
       return item.path;
     }
@@ -267,6 +270,10 @@
 
     function startGlitchtip() {
       return "/glitchtip/sso?entry=" + Date.now();
+    }
+
+    function startBoards() {
+      return "/4gaboards/auth/oidc?entry=" + Date.now();
     }
 
     async function startMentingo(session) {
