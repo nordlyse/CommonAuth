@@ -60,7 +60,23 @@ Sharkord also publishes `40000/tcp` and `40000/udp` for voice.
 
 ## Licences
 
-The applications are MIT or Apache-2.0. Videocall is Apache-2.0. GlitchTip, 4ga Boards, Doska, and Poznote are MIT. Keycloak, Traefik, Spring Boot, Maven, RustFS, MailHog, Bun, and LocalStack are MIT or Apache-2.0.
+Each application on this host is MIT or Apache-2.0.
+
+| Application | Licence |
+| --- | --- |
+| Sharkord | MIT |
+| CRM | MIT |
+| ClearFlask | Apache-2.0 |
+| Alexandrie | MIT |
+| Mentingo | MIT |
+| Meerkat | MIT |
+| Videocall | Apache-2.0 |
+| GlitchTip | MIT |
+| 4ga Boards | MIT |
+| Doska | MIT |
+| Poznote | MIT |
+
+Keycloak, Traefik, Spring Boot, Maven, RustFS, MailHog, Bun, and LocalStack are MIT or Apache-2.0.
 
 These pieces are not MIT or Apache-2.0. They stay because the selected systems do not run without them:
 
