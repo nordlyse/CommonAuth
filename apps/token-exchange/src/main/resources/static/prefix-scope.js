@@ -1,4 +1,4 @@
-const appPrefixes = ["/sharkord", "/clearflask", "/alexandrie", "/crm", "/mentingo", "/meerkat", "/videocall", "/videocall-api", "/glitchtip", "/4gaboards"];
+const appPrefixes = ["/sharkord", "/clearflask", "/alexandrie", "/crm", "/mentingo", "/meerkat", "/videocall", "/videocall-api", "/glitchtip", "/4gaboards", "/doska"];
 const prefixByClient = new Map();
 const navPrefixByClient = new Map();
 const ownedPrefixes = [
@@ -21,6 +21,7 @@ const ownedPrefixes = [
   "/videocall-api",
   "/glitchtip",
   "/4gaboards",
+  "/doska",
   "/api/auth"
 ];
 
@@ -43,22 +44,63 @@ self.addEventListener("fetch", function (event) {
   const prefix = appPrefix(url.pathname);
   if (prefix) {
     remember(event, prefix);
-    if (event.request.mode === "navigate" && event.request.method === "GET" && (prefix === "/clearflask" || prefix === "/alexandrie" || meerkatShell(prefix, url.pathname) || prefix === "/videocall")) {
+    if (event.request.mode === "navigate" && event.request.method === "GET" && (prefix === "/clearflask" || prefix === "/alexandrie" || meerkatShell(prefix, url.pathname) || doskaShell(prefix, url.pathname) || prefix === "/videocall")) {
       event.respondWith(appDocument(event, prefix));
     }
     return;
   }
   if (owned(url.pathname)) {
+    if (event.request.mode !== "navigate" && doskaRootApi(url.pathname)) {
+      event.respondWith(doskaOwnedFetch(event, url));
+    }
     return;
   }
   event.respondWith(withAppPrefix(event, url));
 });
 
+function doskaRootApi(pathname) {
+  return pathname === "/api" || pathname.indexOf("/api/") === 0
+    || pathname === "/mcp" || pathname.indexOf("/mcp/") === 0
+    || pathname.indexOf("/.well-known/") === 0;
+}
+
+async function doskaOwnedFetch(event, url) {
+  const client = event.clientId ? await self.clients.get(event.clientId) : null;
+  let prefix = "";
+  if (event.clientId) {
+    prefix = prefixByClient.get(event.clientId) || navPrefixByClient.get(event.clientId) || "";
+  }
+  if (!prefix && client) {
+    prefix = appPrefix(new URL(client.url).pathname);
+  }
+  if (!prefix && event.request.referrer) {
+    prefix = appPrefix(new URL(event.request.referrer).pathname);
+  }
+  if (prefix !== "/doska") {
+    return fetch(event.request);
+  }
+  const headers = new Headers(event.request.headers);
+  let body;
+  if (event.request.method !== "GET" && event.request.method !== "HEAD") {
+    body = await event.request.clone().arrayBuffer();
+  }
+  url.pathname = "/doska" + url.pathname;
+  return fetch(url.toString(), {
+    method: event.request.method,
+    headers: headers,
+    body: body,
+    credentials: "include",
+    redirect: "follow",
+    cache: "no-store"
+  });
+}
+
 function remember(event, prefix) {
   if (event.request.mode === "navigate") {
-    if (event.resultingClientId) {
-      prefixByClient.set(event.resultingClientId, prefix);
-      navPrefixByClient.set(event.resultingClientId, prefix);
+    const id = event.resultingClientId || event.clientId;
+    if (id) {
+      prefixByClient.set(id, prefix);
+      navPrefixByClient.set(id, prefix);
     }
     return;
   }
@@ -79,6 +121,10 @@ function portalPath(pathname) {
 
 function meerkatShell(prefix, pathname) {
   return prefix === "/meerkat" && pathname.indexOf("/meerkat/api") !== 0 && pathname.indexOf("/meerkat/carddav") !== 0 && pathname.indexOf("/meerkat/health") !== 0;
+}
+
+function doskaShell(prefix, pathname) {
+  return prefix === "/doska" && pathname.indexOf("/doska/api") !== 0 && pathname.indexOf("/doska/mcp") !== 0 && pathname.indexOf("/doska/.well-known") !== 0;
 }
 
 function appPrefix(pathname) {
@@ -124,6 +170,9 @@ async function withAppPrefix(event, url) {
   url.pathname = prefix + url.pathname;
   if (event.request.mode === "navigate") {
     return Response.redirect(url.toString(), 302);
+  }
+  if (prefix === "/doska") {
+    return Response.redirect(url.toString(), 307);
   }
   return fetchPrefixed(event, url, prefix);
 }

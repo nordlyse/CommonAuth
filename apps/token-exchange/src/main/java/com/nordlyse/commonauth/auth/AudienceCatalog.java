@@ -17,7 +17,8 @@ public class AudienceCatalog {
             new Audience("meerkat", "Meerkat", "/meerkat/", "http://meerkat:8080"),
             new Audience("videocall", "Videocall", "/videocall/", "http://videocall-ui:80"),
             new Audience("glitchtip", "GlitchTip", "/glitchtip/", "http://glitchtip:8000"),
-            new Audience("4gaboards", "4ga Boards", "/4gaboards/", "http://boards:1337")
+            new Audience("4gaboards", "4ga Boards", "/4gaboards/", "http://boards:1337"),
+            new Audience("doska", "Doska", "/doska/", "http://doska:3000")
     );
 
     public List<Audience> all() {
@@ -60,6 +61,9 @@ public class AudienceCatalog {
         }
         if (path.startsWith("/4gaboards")) {
             return find("4gaboards");
+        }
+        if (path.startsWith("/doska")) {
+            return find("doska");
         }
         return Optional.empty();
     }

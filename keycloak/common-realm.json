@@ -207,6 +207,23 @@
       "webOrigins": [
         "http://common.localhost"
       ]
+    },
+    {
+      "clientId": "doska",
+      "name": "Doska",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "doska-secret",
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": true,
+      "redirectUris": [
+        "http://common.localhost/api/auth/oauth2/callback/oidc"
+      ],
+      "webOrigins": [
+        "http://common.localhost"
+      ]
     }
   ],
   "users": [

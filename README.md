@@ -11,7 +11,7 @@ The browser uses one host, `common.localhost`, the same way core-app keeps its s
 - **Traefik 3.0** routes every request on `common.localhost`.
 - **Keycloak 26.4.2** holds the realm `common` under `/auth`.
 - **token-exchange** in `apps/token-exchange` is the sign-in page and the Java service that swaps tokens.
-- **Sharkord**, **CRM**, **ClearFlask**, **Alexandrie**, **Mentingo**, **Meerkat**, **Videocall**, **GlitchTip**, and **4ga Boards** are the systems behind that host.
+- **Sharkord**, **CRM**, **ClearFlask**, **Alexandrie**, **Mentingo**, **Meerkat**, **Videocall**, **GlitchTip**, **4ga Boards**, and **Doska** are the systems behind that host.
 
 ## Systems
 
@@ -30,8 +30,9 @@ Open [http://common.localhost](http://common.localhost) and sign in as `demo` / 
 | Videocall | [http://common.localhost/videocall/](http://common.localhost/videocall/) | Meetings. Keycloak OIDC signs in that same person. API at `/videocall-api`. The people list shows who is online, and a double-click starts a two-person meeting |
 | GlitchTip | [http://common.localhost/glitchtip/](http://common.localhost/glitchtip/) | Error tracking. Keycloak OIDC signs in that same person. The profile name is the portal username, `admin` or `demo` |
 | 4ga Boards | [http://common.localhost/4gaboards/](http://common.localhost/4gaboards/) | Kanban boards. Keycloak OIDC signs in that same person. The account username is the portal username, `admin` or `demo` |
+| Doska | [http://common.localhost/doska/](http://common.localhost/doska/) | Kanban boards. Keycloak OIDC signs in that same person. The account username is the portal username, `admin` or `demo` |
 
-Meerkat, Videocall, GlitchTip, and 4ga Boards keep their own session cookie after the OIDC sign-in. The steps for another system are in `apps/token-exchange/add-an-app.md`.
+Meerkat, Videocall, GlitchTip, 4ga Boards, and Doska keep their own session cookie after the OIDC sign-in. The steps for another system are in `apps/token-exchange/add-an-app.md`.
 
 A signed-in caller can ask the Java service to call another system with the exchanged token:
 
@@ -58,14 +59,14 @@ Sharkord also publishes `40000/tcp` and `40000/udp` for voice.
 
 ## Licences
 
-The applications are MIT or Apache-2.0. Videocall is Apache-2.0. GlitchTip and 4ga Boards are MIT. Keycloak, Traefik, Spring Boot, Maven, RustFS, MailHog, Bun, and LocalStack are MIT or Apache-2.0.
+The applications are MIT or Apache-2.0. Videocall is Apache-2.0. GlitchTip, 4ga Boards, and Doska are MIT. Keycloak, Traefik, Spring Boot, Maven, RustFS, MailHog, Bun, and LocalStack are MIT or Apache-2.0.
 
 These pieces are not MIT or Apache-2.0. They stay because the selected systems do not run without them:
 
 | Piece | Licence | Why it is here |
 | --- | --- | --- |
 | Eclipse Temurin | GPL-2.0 with the Classpath Exception | Java runtime for Keycloak and the token service |
-| PostgreSQL 17 | PostgreSQL License | Keycloak, CRM, Videocall, GlitchTip, and 4ga Boards |
+| PostgreSQL 17 | PostgreSQL License | Keycloak, CRM, Videocall, GlitchTip, 4ga Boards, and Doska |
 | PostgreSQL 17 with pgvector | PostgreSQL License | Mentingo. The vector extension is part of that image |
 | Redis 7.2 | BSD-3-Clause | Mentingo |
 | nginx | BSD-2-Clause | Mentingo web image |

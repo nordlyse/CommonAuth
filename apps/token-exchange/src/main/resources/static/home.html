@@ -97,7 +97,7 @@
     }
 
     const scopeReady = ("serviceWorker" in navigator)
-      ? navigator.serviceWorker.register("/prefix-scope.js?v=24").then(function () { return navigator.serviceWorker.ready; })
+      ? navigator.serviceWorker.register("/prefix-scope.js?v=27").then(function () { return navigator.serviceWorker.ready; })
       : Promise.resolve();
 
     async function openSystem(item, button) {
@@ -145,6 +145,9 @@
       }
       if (item.id === "4gaboards") {
         return startBoards();
+      }
+      if (item.id === "doska") {
+        return startDoska();
       }
       return item.path;
     }
@@ -296,6 +299,37 @@
     async function startBoards() {
       await clearBoardsCache();
       return "/4gaboards/auth/oidc?entry=" + Date.now();
+    }
+
+    async function startDoska() {
+      localStorage.setItem("deck:signed-in", "1");
+      try {
+        const session = await fetch("/doska/api/auth/get-session", { credentials: "include" });
+        if (session.ok) {
+          const body = await session.json();
+          if (body && body.user) {
+            return "/doska/";
+          }
+        }
+      } catch (error) {
+        showNotice("");
+      }
+      const response = await fetch("/doska/api/auth/sign-in/oauth2", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          providerId: "oidc",
+          callbackURL: "http://common.localhost/doska/",
+          errorCallbackURL: "http://common.localhost/doska/sign-in",
+          disableRedirect: true
+        })
+      });
+      const payload = await response.json().catch(function () { return {}; });
+      if (!payload.url) {
+        return "/doska/";
+      }
+      return payload.url;
     }
 
     async function startMentingo(session) {

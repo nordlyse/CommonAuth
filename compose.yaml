@@ -97,7 +97,7 @@ services:
       - "traefik.http.middlewares.common-token.forwardauth.trustForwardHeader=true"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.Content-Security-Policy=frame-ancestors 'self' http://common.localhost"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.X-Frame-Options="
-      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`) && !PathPrefix(`/4gaboards`)"
+      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`) && !PathPrefix(`/4gaboards`) && !PathPrefix(`/doska`)"
       - "traefik.http.routers.portal.entrypoints=web"
       - "traefik.http.routers.portal.priority=1"
       - "traefik.http.routers.portal.service=portal"
@@ -874,6 +874,95 @@ services:
       - "traefik.http.services.boards-proxy.loadbalancer.server.port=8080"
     restart: unless-stopped
 
+  doska-db:
+    image: postgres:17-alpine
+    container_name: common-doska-db
+    environment:
+      POSTGRES_USER: doska
+      POSTGRES_PASSWORD: doska
+      POSTGRES_DB: doska
+    volumes:
+      - doska-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U doska -d doska"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  doska:
+    image: ghcr.io/romenkova/doska-server:latest
+    container_name: common-doska
+    environment:
+      DATABASE_URL: postgres://doska:doska@doska-db:5432/doska
+      AUTH_LOGIN: owner
+      AUTH_PASSWORD: owner
+      AUTH_SECRET: commonauth-doska-secret-change-me
+      AUTH_TRUSTED_ORIGINS: http://common.localhost
+      ALWAYS_AUTH: "true"
+      BASE_URL: http://common.localhost
+      OIDC_ISSUER: http://common.localhost/auth/realms/common
+      OIDC_CLIENT_ID: doska
+      OIDC_CLIENT_SECRET: doska-secret
+      OIDC_NAME: CommonAuth
+      NODE_ENV: production
+    volumes:
+      - doska-files:/data/files
+    depends_on:
+      doska-db:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    networks:
+      default:
+        aliases:
+          - doska-api
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/version').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+
+  doska-web:
+    image: ghcr.io/romenkova/doska-web:latest
+    container_name: common-doska-web
+    depends_on:
+      doska:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  doska-proxy:
+    image: nginx:1.27-alpine
+    container_name: common-doska-proxy
+    depends_on:
+      - doska-web
+    volumes:
+      - ./apps/doska/proxy.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./apps/doska/boot.js:/etc/nginx/doska-boot.js:ro
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=common-net"
+      - "traefik.http.routers.doska.rule=Host(`common.localhost`) && (PathPrefix(`/doska`) || PathPrefix(`/api/auth/oauth2/callback/oidc`))"
+      - "traefik.http.routers.doska.entrypoints=web"
+      - "traefik.http.routers.doska.priority=80"
+      - "traefik.http.routers.doska.middlewares=common-token@docker,frame@docker"
+      - "traefik.http.routers.doska.service=doska-proxy"
+      - "traefik.http.services.doska-proxy.loadbalancer.server.port=8080"
+    restart: unless-stopped
+
 networks:
   default:
     name: common-net
@@ -899,3 +988,5 @@ volumes:
   boards-avatars:
   boards-backgrounds:
   boards-attachments:
+  doska-db-data:
+  doska-files:
