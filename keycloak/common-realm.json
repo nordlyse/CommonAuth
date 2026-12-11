@@ -224,6 +224,23 @@
       "webOrigins": [
         "http://common.localhost"
       ]
+    },
+    {
+      "clientId": "poznote",
+      "name": "Poznote",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "poznote-secret",
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": true,
+      "redirectUris": [
+        "http://common.localhost/poznote/oidc_callback.php"
+      ],
+      "webOrigins": [
+        "http://common.localhost"
+      ]
     }
   ],
   "users": [

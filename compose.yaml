@@ -97,7 +97,7 @@ services:
       - "traefik.http.middlewares.common-token.forwardauth.trustForwardHeader=true"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.Content-Security-Policy=frame-ancestors 'self' http://common.localhost"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.X-Frame-Options="
-      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`) && !PathPrefix(`/4gaboards`) && !PathPrefix(`/doska`)"
+      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`) && !PathPrefix(`/4gaboards`) && !PathPrefix(`/doska`) && !PathPrefix(`/poznote`)"
       - "traefik.http.routers.portal.entrypoints=web"
       - "traefik.http.routers.portal.priority=1"
       - "traefik.http.routers.portal.service=portal"
@@ -963,6 +963,52 @@ services:
       - "traefik.http.services.doska-proxy.loadbalancer.server.port=8080"
     restart: unless-stopped
 
+  poznote:
+    image: ghcr.io/timothepoznanski/poznote:7
+    container_name: common-poznote
+    environment:
+      SQLITE_DATABASE: /var/www/html/data/database/poznote.db
+      POZNOTE_OIDC_CLIENT_ID: poznote
+      POZNOTE_OIDC_CLIENT_SECRET: poznote-secret
+      POZNOTE_OIDC_DISABLE_NORMAL_LOGIN: "true"
+    volumes:
+      - poznote-data:/var/www/html/data
+      - ./apps/poznote/seed.php:/etc/poznote/seed.php:ro
+      - ./apps/poznote/app.nginx.conf:/etc/nginx/http.d/default.conf:ro
+    command:
+      - /bin/sh
+      - -c
+      - /usr/local/bin/init.sh && su -p -s /bin/sh www-data -c 'php /etc/poznote/seed.php' && exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --timeout=5 -O /dev/null http://127.0.0.1:80/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+    restart: unless-stopped
+
+  poznote-proxy:
+    image: nginx:1.27-alpine
+    container_name: common-poznote-proxy
+    depends_on:
+      - poznote
+    volumes:
+      - ./apps/poznote/proxy.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./apps/poznote/boot.js:/etc/nginx/poznote-boot.js:ro
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=common-net"
+      - "traefik.http.routers.poznote.rule=Host(`common.localhost`) && PathPrefix(`/poznote`)"
+      - "traefik.http.routers.poznote.entrypoints=web"
+      - "traefik.http.routers.poznote.priority=50"
+      - "traefik.http.routers.poznote.middlewares=common-token@docker,frame@docker"
+      - "traefik.http.routers.poznote.service=poznote-proxy"
+      - "traefik.http.services.poznote-proxy.loadbalancer.server.port=8080"
+    restart: unless-stopped
+
 networks:
   default:
     name: common-net
@@ -990,3 +1036,4 @@ volumes:
   boards-attachments:
   doska-db-data:
   doska-files:
+  poznote-data:
