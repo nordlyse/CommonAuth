@@ -124,12 +124,39 @@ public class ExchangePermissionSetup implements ApplicationRunner {
         return null;
     }
 
+    private void addMissingClient(String adminToken, String clientId) throws Exception {
+        String path = catalog.find(clientId).map(Audience::path).orElse("/");
+        ObjectNode body = JsonNodeFactory.instance.objectNode();
+        body.put("clientId", clientId);
+        body.put("enabled", true);
+        body.put("publicClient", false);
+        body.put("secret", clientId + "-secret");
+        body.put("protocol", "openid-connect");
+        body.put("standardFlowEnabled", true);
+        body.put("directAccessGrantsEnabled", false);
+        body.put("fullScopeAllowed", true);
+        body.putArray("redirectUris").add("http://common.localhost" + path);
+        body.putArray("webOrigins").add("http://common.localhost");
+        HttpResult added = post(settings.adminRealmUrl() + "/clients", adminToken, body.toString());
+        if (added.status() < 200 || added.status() >= 300) {
+            throw new IllegalStateException("Client " + clientId + " was not added: " + added.status() + " " + clip(added.body()));
+        }
+    }
+
     private String clientUuid(String adminToken, String clientId) throws Exception {
         HttpResult listed = get(settings.adminRealmUrl() + "/clients?clientId=" + clientId, adminToken);
         if (listed.status() < 200 || listed.status() >= 300) {
             throw new IllegalStateException("Client lookup for " + clientId + " returned " + listed.status());
         }
         JsonNode clients = mapper.readTree(listed.body());
+        if (!clients.isArray() || clients.isEmpty()) {
+            addMissingClient(adminToken, clientId);
+            listed = get(settings.adminRealmUrl() + "/clients?clientId=" + clientId, adminToken);
+            if (listed.status() < 200 || listed.status() >= 300) {
+                throw new IllegalStateException("Client lookup for " + clientId + " returned " + listed.status());
+            }
+            clients = mapper.readTree(listed.body());
+        }
         if (!clients.isArray() || clients.isEmpty()) {
             throw new IllegalStateException("Client " + clientId + " is missing");
         }

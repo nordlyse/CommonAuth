@@ -19,7 +19,8 @@ public class AudienceCatalog {
             new Audience("glitchtip", "GlitchTip", "/glitchtip/", "http://glitchtip:8000"),
             new Audience("4gaboards", "4ga Boards", "/4gaboards/", "http://boards:1337"),
             new Audience("doska", "Doska", "/doska/", "http://doska:3000"),
-            new Audience("poznote", "Poznote", "/poznote/", "http://poznote:80")
+            new Audience("poznote", "Poznote", "/poznote/", "http://poznote:80"),
+            new Audience("atomiccrm", "Atomic CRM", "/atomiccrm/", "http://atomiccrm-web:80")
     );
 
     public List<Audience> all() {
@@ -68,6 +69,9 @@ public class AudienceCatalog {
         }
         if (path.startsWith("/poznote")) {
             return find("poznote");
+        }
+        if (path.startsWith("/atomiccrm")) {
+            return find("atomiccrm");
         }
         return Optional.empty();
     }

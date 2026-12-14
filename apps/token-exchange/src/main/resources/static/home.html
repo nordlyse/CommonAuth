@@ -97,7 +97,7 @@
     }
 
     const scopeReady = ("serviceWorker" in navigator)
-      ? navigator.serviceWorker.register("/prefix-scope.js?v=28").then(function () { return navigator.serviceWorker.ready; })
+      ? navigator.serviceWorker.register("/prefix-scope.js?v=29").then(function () { return navigator.serviceWorker.ready; })
       : Promise.resolve();
 
     async function openSystem(item, button) {
@@ -151,6 +151,9 @@
       }
       if (item.id === "poznote") {
         return "/poznote/oidc_login.php";
+      }
+      if (item.id === "atomiccrm") {
+        return startAtomicCrm(session);
       }
       return item.path;
     }
@@ -333,6 +336,44 @@
         return "/doska/";
       }
       return payload.url;
+    }
+
+    async function startAtomicCrm(session) {
+      const email = session && session.email ? session.email : "admin@common.localhost";
+      const name = session && session.name ? session.name : email.split("@")[0];
+      const anon = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0";
+      const headers = {
+        "Content-Type": "application/json",
+        "apikey": anon,
+        "Authorization": "Bearer " + anon
+      };
+      await fetch("/atomiccrm-api/auth/v1/signup", {
+        method: "POST",
+        credentials: "include",
+        headers: headers,
+        body: JSON.stringify({
+          email: email,
+          password: "commonauth",
+          data: { first_name: name, last_name: "" }
+        })
+      }).catch(function () { return null; });
+      const response = await fetch("/atomiccrm-api/auth/v1/token?grant_type=password", {
+        method: "POST",
+        credentials: "include",
+        headers: headers,
+        body: JSON.stringify({ email: email, password: "commonauth" })
+      });
+      const payload = await response.json().catch(function () { return {}; });
+      if (!payload || !payload.access_token) {
+        return "/atomiccrm/";
+      }
+      if (!payload.expires_at && payload.expires_in) {
+        payload.expires_at = Math.floor(Date.now() / 1000) + payload.expires_in;
+      }
+      localStorage.removeItem("RaStore.auth.current_sale");
+      localStorage.removeItem("RaStore.auth.is_initialized");
+      localStorage.setItem("sb-common-auth-token", JSON.stringify(payload));
+      return "/atomiccrm/";
     }
 
     async function startMentingo(session) {

@@ -11,7 +11,7 @@ The browser uses one host, `common.localhost`, the same way core-app keeps its s
 - **Traefik 3.0** routes every request on `common.localhost`.
 - **Keycloak 26.4.2** holds the realm `common` under `/auth`.
 - **token-exchange** in `apps/token-exchange` is the sign-in page and the Java service that swaps tokens.
-- **Sharkord**, **CRM**, **ClearFlask**, **Alexandrie**, **Mentingo**, **Meerkat**, **Videocall**, **GlitchTip**, **4ga Boards**, **Doska**, and **Poznote** are the systems behind that host.
+- **Sharkord**, **CRM**, **ClearFlask**, **Alexandrie**, **Mentingo**, **Meerkat**, **Videocall**, **GlitchTip**, **4ga Boards**, **Doska**, **Poznote**, and **Atomic CRM** are the systems behind that host.
 
 ## Systems
 
@@ -32,6 +32,7 @@ Open [http://common.localhost](http://common.localhost) and sign in as `demo` / 
 | 4ga Boards | [http://common.localhost/4gaboards/](http://common.localhost/4gaboards/) | Kanban boards. Keycloak OIDC signs in that same person. The account username is the portal username, `admin` or `demo` |
 | Doska | [http://common.localhost/doska/](http://common.localhost/doska/) | Kanban boards. Keycloak OIDC signs in that same person. The account username is the portal username, `admin` or `demo` |
 | Poznote | [http://common.localhost/poznote/](http://common.localhost/poznote/) | Notes. Keycloak OIDC signs in that same person. The account username is the portal username, `admin` or `demo` |
+| Atomic CRM | [http://common.localhost/atomiccrm/](http://common.localhost/atomiccrm/) | Contacts and deals. The same person is signed in. The account name is the portal username, `admin` or `demo`. API at `/atomiccrm-api` |
 
 Meerkat, Videocall, GlitchTip, 4ga Boards, Doska, and Poznote keep their own session cookie after the OIDC sign-in. The steps for another system are in `apps/token-exchange/add-an-app.md`.
 
@@ -54,7 +55,7 @@ Port `80` must be free. Another stack on `app.localhost` can keep running; this 
 docker compose up --build
 ```
 
-The first run builds the token exchange service, CRM, and Mentingo. Mentingo compiles from its upstream repository and takes a long time.
+The first run builds the token exchange service, CRM, Mentingo, and Atomic CRM. Mentingo and Atomic CRM compile from their upstream repositories and take a long time.
 
 Sharkord also publishes `40000/tcp` and `40000/udp` for voice.
 
@@ -75,6 +76,7 @@ Each application on this host is MIT or Apache-2.0.
 | 4ga Boards | MIT |
 | Doska | MIT |
 | Poznote | MIT |
+| Atomic CRM | MIT |
 
 Keycloak, Traefik, Spring Boot, Maven, RustFS, MailHog, Bun, and LocalStack are MIT or Apache-2.0.
 
@@ -83,7 +85,7 @@ These pieces are not MIT or Apache-2.0. They stay because the selected systems d
 | Piece | Licence | Why it is here |
 | --- | --- | --- |
 | Eclipse Temurin | GPL-2.0 with the Classpath Exception | Java runtime for Keycloak and the token service |
-| PostgreSQL 17 | PostgreSQL License | Keycloak, CRM, Videocall, GlitchTip, 4ga Boards, and Doska |
+| PostgreSQL 17 | PostgreSQL License | Keycloak, CRM, Videocall, GlitchTip, 4ga Boards, Doska, and Atomic CRM |
 | PostgreSQL 17 with pgvector | PostgreSQL License | Mentingo. The vector extension is part of that image |
 | Redis 7.2 | BSD-3-Clause | Mentingo |
 | nginx | BSD-2-Clause | Mentingo web image |
