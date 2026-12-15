@@ -258,6 +258,23 @@
       "webOrigins": [
         "http://common.localhost"
       ]
+    },
+    {
+      "clientId": "hoppscotch",
+      "name": "Hoppscotch",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "hoppscotch-secret",
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": true,
+      "redirectUris": [
+        "http://common.localhost/hoppscotch/"
+      ],
+      "webOrigins": [
+        "http://common.localhost"
+      ]
     }
   ],
   "users": [

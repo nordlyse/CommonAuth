@@ -11,7 +11,7 @@ The browser uses one host, `common.localhost`, the same way core-app keeps its s
 - **Traefik 3.0** routes every request on `common.localhost`.
 - **Keycloak 26.4.2** holds the realm `common` under `/auth`.
 - **token-exchange** in `apps/token-exchange` is the sign-in page and the Java service that swaps tokens.
-- **Sharkord**, **CRM**, **ClearFlask**, **Alexandrie**, **Mentingo**, **Meerkat**, **Videocall**, **GlitchTip**, **4ga Boards**, **Doska**, **Poznote**, and **Atomic CRM** are the systems behind that host.
+- **Sharkord**, **CRM**, **ClearFlask**, **Alexandrie**, **Mentingo**, **Meerkat**, **Videocall**, **GlitchTip**, **4ga Boards**, **Doska**, **Poznote**, **Atomic CRM**, and **Hoppscotch** are the systems behind that host.
 
 ## Systems
 
@@ -35,8 +35,9 @@ The machine publishes port `80`. Traefik listens there and forwards each path to
 | Doska | [http://common.localhost/doska/](http://common.localhost/doska/) | `80`, API `3000` | Kanban boards. Keycloak OIDC signs in that same person. The account username is the portal username, `admin` or `demo` |
 | Poznote | [http://common.localhost/poznote/](http://common.localhost/poznote/) | `80` | Notes. Keycloak OIDC signs in that same person. The account username is the portal username, `admin` or `demo` |
 | Atomic CRM | [http://common.localhost/atomiccrm/](http://common.localhost/atomiccrm/) | `80`, auth `9999`, API `3000` | Contacts and deals. The same person is signed in. The account name is the portal username, `admin` or `demo`. API at `/atomiccrm-api` |
+| Hoppscotch | [http://common.localhost/hoppscotch/](http://common.localhost/hoppscotch/) | `80` | API client. The same person is signed in. The account name is the portal username, `admin` or `demo`. API at `/hoppscotch/backend` |
 
-Meerkat, Videocall, GlitchTip, 4ga Boards, Doska, and Poznote keep their own session cookie after the OIDC sign-in. The steps for another system are in `apps/token-exchange/add-an-app.md`.
+Meerkat, Videocall, GlitchTip, 4ga Boards, Doska, Poznote, and Hoppscotch keep their own session cookie after sign-in. The steps for another system are in `apps/token-exchange/add-an-app.md`.
 
 A signed-in caller can ask the Java service to call another system with the exchanged token:
 
@@ -79,6 +80,7 @@ Each application on this host is MIT or Apache-2.0.
 | Doska | MIT |
 | Poznote | MIT |
 | Atomic CRM | MIT |
+| Hoppscotch | MIT |
 
 Keycloak, Traefik, Spring Boot, Maven, RustFS, MailHog, Bun, and LocalStack are MIT or Apache-2.0.
 
@@ -87,7 +89,7 @@ These pieces are not MIT or Apache-2.0. They stay because the selected systems d
 | Piece | Licence | Why it is here |
 | --- | --- | --- |
 | Eclipse Temurin | GPL-2.0 with the Classpath Exception | Java runtime for Keycloak and the token service |
-| PostgreSQL 17 | PostgreSQL License | Keycloak, CRM, Videocall, GlitchTip, 4ga Boards, Doska, and Atomic CRM |
+| PostgreSQL 17 | PostgreSQL License | Keycloak, CRM, Videocall, GlitchTip, 4ga Boards, Doska, Atomic CRM, and Hoppscotch |
 | PostgreSQL 17 with pgvector | PostgreSQL License | Mentingo. The vector extension is part of that image |
 | Redis 7.2 | BSD-3-Clause | Mentingo |
 | nginx | BSD-2-Clause | Mentingo web image |

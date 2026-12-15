@@ -97,7 +97,7 @@
     }
 
     const scopeReady = ("serviceWorker" in navigator)
-      ? navigator.serviceWorker.register("/prefix-scope.js?v=29").then(function () { return navigator.serviceWorker.ready; })
+      ? navigator.serviceWorker.register("/prefix-scope.js?v=30").then(function () { return navigator.serviceWorker.ready; })
       : Promise.resolve();
 
     async function openSystem(item, button) {
@@ -154,6 +154,9 @@
       }
       if (item.id === "atomiccrm") {
         return startAtomicCrm(session);
+      }
+      if (item.id === "hoppscotch") {
+        return startHoppscotch(session);
       }
       return item.path;
     }
@@ -374,6 +377,41 @@
       localStorage.removeItem("RaStore.auth.is_initialized");
       localStorage.setItem("sb-common-auth-token", JSON.stringify(payload));
       return "/atomiccrm/";
+    }
+
+    async function startHoppscotch(session) {
+      const name = session && session.name ? session.name : "admin";
+      const gate = await fetch("/hoppscotch-gate/session", { credentials: "include" });
+      if (!gate.ok) {
+        return "/hoppscotch/";
+      }
+      const issued = await gate.json().catch(function () { return {}; });
+      if (!issued.token || !issued.deviceIdentifier) {
+        return "/hoppscotch/";
+      }
+      const verified = await fetch("/hoppscotch/backend/v1/auth/verify", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          token: issued.token,
+          deviceIdentifier: issued.deviceIdentifier
+        })
+      });
+      if (!verified.ok) {
+        return "/hoppscotch/";
+      }
+      await fetch("/hoppscotch/backend/v1/auth/verify/admin", { credentials: "include" }).catch(function () { return null; });
+      await fetch("/hoppscotch/backend/graphql", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: "mutation UpdateDisplayName($updatedDisplayName: String!) { updateDisplayName(updatedDisplayName: $updatedDisplayName) { displayName } }",
+          variables: { updatedDisplayName: name }
+        })
+      }).catch(function () { return null; });
+      return "/hoppscotch/";
     }
 
     async function startMentingo(session) {

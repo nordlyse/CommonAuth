@@ -1,4 +1,4 @@
-const appPrefixes = ["/sharkord", "/clearflask", "/alexandrie", "/crm", "/mentingo", "/meerkat", "/videocall", "/videocall-api", "/glitchtip", "/4gaboards", "/doska", "/poznote", "/atomiccrm"];
+const appPrefixes = ["/sharkord", "/clearflask", "/alexandrie", "/crm", "/mentingo", "/meerkat", "/videocall", "/videocall-api", "/glitchtip", "/4gaboards", "/doska", "/poznote", "/atomiccrm", "/hoppscotch"];
 const prefixByClient = new Map();
 const navPrefixByClient = new Map();
 const ownedPrefixes = [
@@ -25,6 +25,8 @@ const ownedPrefixes = [
   "/poznote",
   "/atomiccrm",
   "/atomiccrm-api",
+  "/hoppscotch",
+  "/hoppscotch-gate",
   "/api/auth"
 ];
 

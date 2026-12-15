@@ -97,7 +97,7 @@ services:
       - "traefik.http.middlewares.common-token.forwardauth.trustForwardHeader=true"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.Content-Security-Policy=frame-ancestors 'self' http://common.localhost"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.X-Frame-Options="
-      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`) && !PathPrefix(`/4gaboards`) && !PathPrefix(`/doska`) && !PathPrefix(`/poznote`) && !PathPrefix(`/atomiccrm`)"
+      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`) && !PathPrefix(`/4gaboards`) && !PathPrefix(`/doska`) && !PathPrefix(`/poznote`) && !PathPrefix(`/atomiccrm`) && !PathPrefix(`/hoppscotch`)"
       - "traefik.http.routers.portal.entrypoints=web"
       - "traefik.http.routers.portal.priority=1"
       - "traefik.http.routers.portal.service=portal"
@@ -1134,6 +1134,120 @@ services:
       - "traefik.http.services.atomiccrm-proxy.loadbalancer.server.port=8080"
     restart: unless-stopped
 
+  hoppscotch-db:
+    image: postgres:17-alpine
+    container_name: common-hoppscotch-db
+    environment:
+      POSTGRES_USER: hoppscotch
+      POSTGRES_PASSWORD: hoppscotch
+      POSTGRES_DB: hoppscotch
+    volumes:
+      - hoppscotch-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hoppscotch -d hoppscotch"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  hoppscotch-migrate:
+    image: hoppscotch/hoppscotch:2026.11.1
+    container_name: common-hoppscotch-migrate
+    entrypoint: ["sh", "-c"]
+    command: ["cd /dist/backend && node node_modules/prisma/build/index.js migrate deploy"]
+    environment:
+      DATABASE_URL: postgresql://hoppscotch:hoppscotch@hoppscotch-db:5432/hoppscotch
+    depends_on:
+      hoppscotch-db:
+        condition: service_healthy
+    restart: "no"
+
+  hoppscotch:
+    image: hoppscotch/hoppscotch:2026.11.1
+    container_name: common-hoppscotch
+    environment:
+      DATABASE_URL: postgresql://hoppscotch:hoppscotch@hoppscotch-db:5432/hoppscotch
+      DATA_ENCRYPTION_KEY: commonauth-hoppscotch-data-key01
+      ENABLE_SUBPATH_BASED_ACCESS: "true"
+      WHITELISTED_ORIGINS: http://common.localhost,http://common.localhost/hoppscotch
+      VITE_BASE_URL: http://common.localhost/hoppscotch
+      VITE_SHORTCODE_BASE_URL: http://common.localhost/hoppscotch
+      VITE_ADMIN_URL: http://common.localhost/hoppscotch/admin
+      VITE_BACKEND_GQL_URL: http://common.localhost/hoppscotch/backend/graphql
+      VITE_BACKEND_WS_URL: ws://common.localhost/hoppscotch/backend/graphql
+      VITE_BACKEND_API_URL: http://common.localhost/hoppscotch/backend/v1
+    depends_on:
+      hoppscotch-migrate:
+        condition: service_completed_successfully
+      mentingo-mail:
+        condition: service_started
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1/backend/v1/onboarding/status').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+    restart: unless-stopped
+
+  hoppscotch-setup:
+    image: hoppscotch/hoppscotch:2026.11.1
+    container_name: common-hoppscotch-setup
+    entrypoint: ["node", "/opt/commonauth/setup.js"]
+    volumes:
+      - ./apps/hoppscotch/setup.js:/opt/commonauth/setup.js:ro
+    depends_on:
+      hoppscotch:
+        condition: service_healthy
+    restart: "no"
+
+  hoppscotch-gate:
+    build: ./apps/hoppscotch
+    image: common-hoppscotch-gate
+    container_name: common-hoppscotch-gate
+    environment:
+      DATABASE_URL: postgresql://hoppscotch:hoppscotch@hoppscotch-db:5432/hoppscotch
+      HOPPSCOTCH_URL: http://hoppscotch
+    depends_on:
+      hoppscotch-setup:
+        condition: service_completed_successfully
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=common-net"
+      - "traefik.http.routers.hoppscotch-gate.rule=Host(`common.localhost`) && PathPrefix(`/hoppscotch-gate`)"
+      - "traefik.http.routers.hoppscotch-gate.entrypoints=web"
+      - "traefik.http.routers.hoppscotch-gate.priority=60"
+      - "traefik.http.routers.hoppscotch-gate.middlewares=common-token@docker,hoppscotch-gate-strip"
+      - "traefik.http.middlewares.hoppscotch-gate-strip.stripprefix.prefixes=/hoppscotch-gate"
+      - "traefik.http.routers.hoppscotch-gate.service=hoppscotch-gate"
+      - "traefik.http.services.hoppscotch-gate.loadbalancer.server.port=8080"
+    restart: unless-stopped
+
+  hoppscotch-proxy:
+    image: nginx:1.27-alpine
+    container_name: common-hoppscotch-proxy
+    depends_on:
+      hoppscotch:
+        condition: service_healthy
+    volumes:
+      - ./apps/hoppscotch/proxy.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./apps/hoppscotch/boot.js:/etc/nginx/hoppscotch-boot.js:ro
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=common-net"
+      - "traefik.http.routers.hoppscotch.rule=Host(`common.localhost`) && PathPrefix(`/hoppscotch`) && !PathPrefix(`/hoppscotch-gate`)"
+      - "traefik.http.routers.hoppscotch.entrypoints=web"
+      - "traefik.http.routers.hoppscotch.priority=50"
+      - "traefik.http.routers.hoppscotch.middlewares=common-token@docker,frame@docker"
+      - "traefik.http.routers.hoppscotch.service=hoppscotch-proxy"
+      - "traefik.http.services.hoppscotch-proxy.loadbalancer.server.port=8080"
+    restart: unless-stopped
+
 networks:
   default:
     name: common-net
@@ -1163,3 +1277,4 @@ volumes:
   doska-files:
   poznote-data:
   atomiccrm-db-data:
+  hoppscotch-db-data:
