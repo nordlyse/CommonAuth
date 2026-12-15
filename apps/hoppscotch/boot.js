@@ -6,6 +6,23 @@
     history.replaceState(history.state, "", next + location.search + location.hash);
   }
 
+  var localeChoice = "commonauth-hoppscotch-locale";
+  if (!localStorage.getItem(localeChoice)) {
+    var stamp = new Date().toISOString();
+    localStorage.setItem("persistence.v1:locale", JSON.stringify({
+      json: {
+        schemaVersion: 1,
+        metadata: {
+          createdAt: stamp,
+          updatedAt: stamp,
+          namespace: "persistence.v1"
+        },
+        data: "en"
+      }
+    }));
+    localStorage.setItem(localeChoice, "en");
+  }
+
   if (!navigator.serviceWorker) {
     return;
   }
