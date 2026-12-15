@@ -17,22 +17,24 @@ The browser uses one host, `common.localhost`, the same way core-app keeps its s
 
 Open [http://common.localhost](http://common.localhost) and sign in as `demo` / `demo` or `admin` / `admin`. The page lists every system. Choosing one stays on this host and loads that system in the frame. Traefik asks the Java service for a bearer token, and the service exchanges the sign-in token for that system's audience. The frame does not ask for another password.
 
-| System | URL | What it does |
-| --- | --- | --- |
-| Sign-in page | [http://common.localhost/](http://common.localhost/) | One sign-in for every system on this host |
-| Keycloak | [http://common.localhost/auth](http://common.localhost/auth) | Realm `common`. Console admin is `admin` / `admin` |
-| Sharkord | [http://common.localhost/sharkord/](http://common.localhost/sharkord/) | Chat. The same person is signed in. Voice also uses `40000/tcp` and `40000/udp` |
-| CRM | [http://common.localhost/crm/](http://common.localhost/crm/) | Comp AI CRM. The same person is signed in. API at `/crm-api` |
-| ClearFlask | [http://common.localhost/clearflask/](http://common.localhost/clearflask/) | Feedback board. The same person is signed in |
-| Alexandrie | [http://common.localhost/alexandrie/](http://common.localhost/alexandrie/) | Notes. The same person is signed in. API at `/alexandrie-api`, files at `/alexandrie-files` |
-| Mentingo | [http://common.localhost/mentingo/](http://common.localhost/mentingo/) | Learning app. The same person is signed in. API at `/mentingo-api` |
-| Meerkat | [http://common.localhost/meerkat/](http://common.localhost/meerkat/) | CRM. Keycloak OIDC signs in that same person and keeps a Meerkat session |
-| Videocall | [http://common.localhost/videocall/](http://common.localhost/videocall/) | Meetings. Keycloak OIDC signs in that same person. API at `/videocall-api`. The people list shows who is online, and a double-click starts a two-person meeting |
-| GlitchTip | [http://common.localhost/glitchtip/](http://common.localhost/glitchtip/) | Error tracking. Keycloak OIDC signs in that same person. The profile name is the portal username, `admin` or `demo` |
-| 4ga Boards | [http://common.localhost/4gaboards/](http://common.localhost/4gaboards/) | Kanban boards. Keycloak OIDC signs in that same person. The account username is the portal username, `admin` or `demo` |
-| Doska | [http://common.localhost/doska/](http://common.localhost/doska/) | Kanban boards. Keycloak OIDC signs in that same person. The account username is the portal username, `admin` or `demo` |
-| Poznote | [http://common.localhost/poznote/](http://common.localhost/poznote/) | Notes. Keycloak OIDC signs in that same person. The account username is the portal username, `admin` or `demo` |
-| Atomic CRM | [http://common.localhost/atomiccrm/](http://common.localhost/atomiccrm/) | Contacts and deals. The same person is signed in. The account name is the portal username, `admin` or `demo`. API at `/atomiccrm-api` |
+The machine publishes port `80`. Traefik listens there and forwards each path to the port in the table. Those ports stay on the Docker network. Sharkord also publishes `40000/tcp` and `40000/udp` for voice.
+
+| System | URL | Ports | What it does |
+| --- | --- | --- | --- |
+| Sign-in page | [http://common.localhost/](http://common.localhost/) | `8080` | One sign-in for every system on this host |
+| Keycloak | [http://common.localhost/auth](http://common.localhost/auth) | `8080` | Realm `common`. Console admin is `admin` / `admin` |
+| Sharkord | [http://common.localhost/sharkord/](http://common.localhost/sharkord/) | `4991`, `4992`. Host: `40000/tcp`, `40000/udp` | Chat. The same person is signed in |
+| CRM | [http://common.localhost/crm/](http://common.localhost/crm/) | `3000`, API `3001` | Comp AI CRM. The same person is signed in. API at `/crm-api` |
+| ClearFlask | [http://common.localhost/clearflask/](http://common.localhost/clearflask/) | `9080`, server `8080` | Feedback board. The same person is signed in |
+| Alexandrie | [http://common.localhost/alexandrie/](http://common.localhost/alexandrie/) | `8200`, API `8201`, files `9000` | Notes. The same person is signed in. API at `/alexandrie-api`, files at `/alexandrie-files` |
+| Mentingo | [http://common.localhost/mentingo/](http://common.localhost/mentingo/) | `8080`, API `3000` | Learning app. The same person is signed in. API at `/mentingo-api` |
+| Meerkat | [http://common.localhost/meerkat/](http://common.localhost/meerkat/) | `8080` | CRM. Keycloak OIDC signs in that same person and keeps a Meerkat session |
+| Videocall | [http://common.localhost/videocall/](http://common.localhost/videocall/) | `80`, API `8081`, media `8080` | Meetings. Keycloak OIDC signs in that same person. API at `/videocall-api`. The people list shows who is online, and a double-click starts a two-person meeting |
+| GlitchTip | [http://common.localhost/glitchtip/](http://common.localhost/glitchtip/) | `8000` | Error tracking. Keycloak OIDC signs in that same person. The profile name is the portal username, `admin` or `demo` |
+| 4ga Boards | [http://common.localhost/4gaboards/](http://common.localhost/4gaboards/) | `1337` | Kanban boards. Keycloak OIDC signs in that same person. The account username is the portal username, `admin` or `demo` |
+| Doska | [http://common.localhost/doska/](http://common.localhost/doska/) | `80`, API `3000` | Kanban boards. Keycloak OIDC signs in that same person. The account username is the portal username, `admin` or `demo` |
+| Poznote | [http://common.localhost/poznote/](http://common.localhost/poznote/) | `80` | Notes. Keycloak OIDC signs in that same person. The account username is the portal username, `admin` or `demo` |
+| Atomic CRM | [http://common.localhost/atomiccrm/](http://common.localhost/atomiccrm/) | `80`, auth `9999`, API `3000` | Contacts and deals. The same person is signed in. The account name is the portal username, `admin` or `demo`. API at `/atomiccrm-api` |
 
 Meerkat, Videocall, GlitchTip, 4ga Boards, Doska, and Poznote keep their own session cookie after the OIDC sign-in. The steps for another system are in `apps/token-exchange/add-an-app.md`.
 
