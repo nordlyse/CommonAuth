@@ -1343,7 +1343,9 @@ services:
       - "traefik.http.routers.librechat.rule=Host(`common.localhost`) && PathPrefix(`/librechat`)"
       - "traefik.http.routers.librechat.entrypoints=web"
       - "traefik.http.routers.librechat.priority=50"
-      - "traefik.http.routers.librechat.middlewares=common-token@docker,frame@docker"
+      - "traefik.http.middlewares.librechat-token.forwardauth.address=http://token-exchange:8080/exchange/authorize"
+      - "traefik.http.middlewares.librechat-token.forwardauth.trustForwardHeader=true"
+      - "traefik.http.routers.librechat.middlewares=librechat-token@docker,frame@docker"
       - "traefik.http.routers.librechat.service=librechat-proxy"
       - "traefik.http.services.librechat-proxy.loadbalancer.server.port=8080"
     restart: unless-stopped

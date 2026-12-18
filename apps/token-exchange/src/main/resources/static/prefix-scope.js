@@ -56,9 +56,7 @@ self.addEventListener("fetch", function (event) {
     return;
   }
   if (owned(url.pathname)) {
-    if (event.request.mode !== "navigate" && doskaRootApi(url.pathname)) {
-      event.respondWith(doskaOwnedFetch(event, url));
-    }
+    event.respondWith(ownedFetch(event, url));
     return;
   }
   event.respondWith(withAppPrefix(event, url));
@@ -68,6 +66,47 @@ function doskaRootApi(pathname) {
   return pathname === "/api" || pathname.indexOf("/api/") === 0
     || pathname === "/mcp" || pathname.indexOf("/mcp/") === 0
     || pathname.indexOf("/.well-known/") === 0;
+}
+
+function librechatSharedPath(pathname) {
+  return pathname === "/api/auth" || pathname.indexOf("/api/auth/") === 0
+    || pathname === "/login" || pathname.indexOf("/login/") === 0
+    || pathname === "/logout" || pathname.indexOf("/logout/") === 0;
+}
+
+function librechatPath(pathname) {
+  return pathname === "/librechat" || pathname.indexOf("/librechat/") === 0;
+}
+
+async function librechatCaller(event) {
+  if (event.request.mode === "navigate") {
+    if (!event.request.referrer) {
+      return false;
+    }
+    return librechatPath(new URL(event.request.referrer).pathname);
+  }
+  const client = event.clientId ? await self.clients.get(event.clientId) : null;
+  if (client && librechatPath(new URL(client.url).pathname)) {
+    return true;
+  }
+  if (event.request.referrer && librechatPath(new URL(event.request.referrer).pathname)) {
+    return true;
+  }
+  return false;
+}
+
+async function ownedFetch(event, url) {
+  if (librechatSharedPath(url.pathname) && await librechatCaller(event)) {
+    url.pathname = "/librechat" + url.pathname;
+    if (event.request.mode === "navigate") {
+      return Response.redirect(url.toString(), 302);
+    }
+    return fetchPrefixed(event, url, "/librechat");
+  }
+  if (event.request.mode !== "navigate" && doskaRootApi(url.pathname)) {
+    return doskaOwnedFetch(event, url);
+  }
+  return fetch(event.request);
 }
 
 async function doskaOwnedFetch(event, url) {
