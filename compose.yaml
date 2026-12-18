@@ -89,6 +89,8 @@ services:
     depends_on:
       keycloak:
         condition: service_healthy
+      librechat-client:
+        condition: service_completed_successfully
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=common-net"
@@ -97,7 +99,7 @@ services:
       - "traefik.http.middlewares.common-token.forwardauth.trustForwardHeader=true"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.Content-Security-Policy=frame-ancestors 'self' http://common.localhost"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.X-Frame-Options="
-      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`) && !PathPrefix(`/4gaboards`) && !PathPrefix(`/doska`) && !PathPrefix(`/poznote`) && !PathPrefix(`/atomiccrm`) && !PathPrefix(`/hoppscotch`)"
+      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`) && !PathPrefix(`/4gaboards`) && !PathPrefix(`/doska`) && !PathPrefix(`/poznote`) && !PathPrefix(`/atomiccrm`) && !PathPrefix(`/hoppscotch`) && !PathPrefix(`/librechat`)"
       - "traefik.http.routers.portal.entrypoints=web"
       - "traefik.http.routers.portal.priority=1"
       - "traefik.http.routers.portal.service=portal"
@@ -1248,6 +1250,101 @@ services:
       - "traefik.http.services.hoppscotch-proxy.loadbalancer.server.port=8080"
     restart: unless-stopped
 
+  librechat-client:
+    image: node:22-bookworm-slim
+    container_name: common-librechat-client
+    entrypoint: ["node", "/opt/commonauth/client.js"]
+    volumes:
+      - ./apps/librechat/client.js:/opt/commonauth/client.js:ro
+      - ./apps/librechat/client.json:/opt/commonauth/client.json:ro
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    restart: "no"
+
+  librechat-db:
+    image: ghcr.io/ferretdb/ferretdb-eval:2
+    container_name: common-librechat-db
+    environment:
+      FERRETDB_TELEMETRY: disable
+      POSTGRES_USER: librechat
+      POSTGRES_PASSWORD: librechat
+      POSTGRES_DB: postgres
+    volumes:
+      - librechat-db-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  librechat:
+    image: librechat/librechat:v0.8.9
+    container_name: common-librechat
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3080
+      TRUST_PROXY: 1
+      MONGO_URI: mongodb://librechat:librechat@librechat-db:27017/LibreChat
+      DOMAIN_CLIENT: http://common.localhost/librechat
+      DOMAIN_SERVER: http://common.localhost/librechat
+      ALLOW_EMAIL_LOGIN: "false"
+      ALLOW_REGISTRATION: "false"
+      ALLOW_SOCIAL_LOGIN: "true"
+      ALLOW_SOCIAL_REGISTRATION: "true"
+      ALLOW_UNVERIFIED_EMAIL_LOGIN: "true"
+      SESSION_COOKIE_SECURE: "false"
+      OPENID_ISSUER: http://common.localhost/auth/realms/common
+      OPENID_CLIENT_ID: librechat
+      OPENID_CLIENT_SECRET: librechat-secret
+      OPENID_CALLBACK_URL: /oauth/openid/callback
+      OPENID_SCOPE: openid profile email
+      OPENID_SESSION_SECRET: commonauth-librechat-openid-session
+      OPENID_USERNAME_CLAIM: preferred_username
+      OPENID_EMAIL_CLAIM: email
+      OPENID_AUTO_REDIRECT: "true"
+      OPENID_BUTTON_LABEL: Keycloak
+      OPENID_DISCOVERY_RETRY_ATTEMPTS: 30
+      OPENID_DISCOVERY_RETRY_DELAY_MS: 5000
+      JWT_SECRET: 4c1b9e2a7d6f8053c1a9e4b27d6f8053a1c9e4b27d6f80534c1b9e2a7d6f8053
+      JWT_REFRESH_SECRET: 8e3d1a6c5b2947f08e3d1a6c5b2947f01a6c5b2947f08e3d5b2947f08e3d1a6c
+      CREDS_KEY: c0ffee01c0ffee02c0ffee03c0ffee04c0ffee05c0ffee06c0ffee07c0ffee08
+      CREDS_IV: 12ab34cd56ef780912ab34cd56ef7809
+    depends_on:
+      librechat-client:
+        condition: service_completed_successfully
+      librechat-db:
+        condition: service_started
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 90s
+    restart: unless-stopped
+
+  librechat-proxy:
+    image: nginx:1.27-alpine
+    container_name: common-librechat-proxy
+    depends_on:
+      librechat:
+        condition: service_healthy
+    volumes:
+      - ./apps/librechat/proxy.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./apps/librechat/boot.js:/etc/nginx/librechat-boot.js:ro
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=common-net"
+      - "traefik.http.routers.librechat.rule=Host(`common.localhost`) && PathPrefix(`/librechat`)"
+      - "traefik.http.routers.librechat.entrypoints=web"
+      - "traefik.http.routers.librechat.priority=50"
+      - "traefik.http.routers.librechat.middlewares=common-token@docker,frame@docker"
+      - "traefik.http.routers.librechat.service=librechat-proxy"
+      - "traefik.http.services.librechat-proxy.loadbalancer.server.port=8080"
+    restart: unless-stopped
+
 networks:
   default:
     name: common-net
@@ -1278,3 +1375,4 @@ volumes:
   poznote-data:
   atomiccrm-db-data:
   hoppscotch-db-data:
+  librechat-db-data:

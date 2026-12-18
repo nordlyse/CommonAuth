@@ -1,0 +1,17 @@
+{
+  "clientId": "librechat",
+  "name": "LibreChat",
+  "enabled": true,
+  "publicClient": false,
+  "secret": "librechat-secret",
+  "protocol": "openid-connect",
+  "standardFlowEnabled": true,
+  "directAccessGrantsEnabled": false,
+  "fullScopeAllowed": true,
+  "redirectUris": [
+    "http://common.localhost/librechat/oauth/openid/callback"
+  ],
+  "webOrigins": [
+    "http://common.localhost"
+  ]
+}
