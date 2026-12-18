@@ -40,6 +40,8 @@ The machine publishes port `80`. Traefik listens there and forwards each path to
 
 Meerkat, Videocall, GlitchTip, 4ga Boards, Doska, Poznote, Hoppscotch, and LibreChat keep their own session cookie after sign-in. The steps for another system are in `apps/token-exchange/add-an-app.md`.
 
+Each system starts in the browser language when that system includes the language. If the language is missing, or the system cannot start in it, the system starts in English.
+
 A signed-in caller can ask the Java service to call another system with the exchanged token:
 
 ```http

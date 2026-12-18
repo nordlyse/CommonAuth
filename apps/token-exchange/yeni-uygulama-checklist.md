@@ -53,9 +53,15 @@ Uygulama kök yolda çalışıyorsa:
 - [ ] `prefix-scope.js` listelerine `{onek}` eklendi. Kayıt sorgusu bir artırıldı (`?v=`).
 - [ ] Yalnız token-exchange imajı yeniden kuruldu.
 
+## Başlangıç dili
+
+- [ ] Uygulama, tarayıcı dili varsa o dille başlar. Dil yoksa İngilizce başlar.
+- [ ] Proxy `Accept-Language` başlığını iletir. Açılış betiği boş seçimin üstüne sabit dil yazmaz.
+
 ## Son bakış
 
 - [ ] Düğme görünüyor ve ikinci şifre sormuyor.
 - [ ] Uygulamadaki kişi `admin` / `admin@common.localhost`.
 - [ ] Bir sayfa ve bir API çağrısı 200.
 - [ ] Diğer uygulamaların düğmeleri hâlâ açılıyor.
+- [ ] Uygulama, tarayıcı dili varsa o dille başlar. Dil yoksa İngilizce başlar.

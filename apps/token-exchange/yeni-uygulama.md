@@ -116,7 +116,13 @@ Kayıt adresindeki sorgu değerini bir artır (`prefix-scope.js?v=20` gibi). Ayn
 
 Servis çalışanı ve portal sayfası token-exchange imajının içindedir. Bu iki dosya değişince yalnız token-exchange imajı yeniden kurulur. Mentingo ve CRM imajları yeniden kurulmaz.
 
-## 9. Kontrol
+## 9. Başlangıç dili
+
+Uygulama, tarayıcının yerel dili uygulamada varsa o dille başlar. Tarayıcı dil listesindeki, uygulamanın gösterebildiği ilk dil kullanılır. O dil yoksa veya uygulama o dille başlayamıyorsa uygulama İngilizce başlar.
+
+Desteklenen yerel dil varken yeni uygulama İngilizceye veya başka bir dile sabitlenmez. Önde bir proxy varsa tarayıcının `Accept-Language` başlığını iletir. Açılış betiği, tarayıcı bir dil seçmemişken sabit bir dil yazmaz.
+
+## 10. Kontrol
 
 1. `http://common.localhost/login` üzerinden `admin` / `admin` ile gir.
 2. Yeni düğme görünsün. Görünmüyorsa katalog kaydı veya token-exchange süreci eskidir.
@@ -124,3 +130,4 @@ Servis çalışanı ve portal sayfası token-exchange imajının içindedir. Bu 
 4. Uygulamadaki kullanıcı adı `admin`, e-posta `admin@common.localhost` olsun.
 5. Uygulama içindeki bir sayfa ve bir API çağrısı 200 dönsün. Kök `/api` veya `/static` 404 ise önek betiği veya servis çalışanı devreye girmemiştir.
 6. Başka bir uygulamanın düğmesi hâlâ açılsın. Açılmıyorsa yeni uygulama portal servis çalışanını silmiştir.
+7. Uygulama, tarayıcı dili varsa o dille başlasın. Dil yoksa İngilizce başlasın.

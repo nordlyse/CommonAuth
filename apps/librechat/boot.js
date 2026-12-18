@@ -1,12 +1,19 @@
 (function () {
   var localeChoice = "commonauth-librechat-locale";
   try {
-    if (!localStorage.getItem(localeChoice)) {
-      localStorage.setItem("lang", JSON.stringify("en"));
-      localStorage.setItem(localeChoice, "en");
+    // Drop the earlier forced English choice so the browser language can apply.
+    if (localStorage.getItem(localeChoice) === "en") {
+      var stored = localStorage.getItem("lang");
+      if (!stored || stored === "en" || stored === "\"en\"") {
+        localStorage.removeItem("lang");
+        document.cookie = "lang=; Max-Age=0; path=/";
+        document.cookie = "lang=; Max-Age=0; path=/librechat";
+        document.cookie = "lang=; Max-Age=0; path=/librechat/";
+      }
+      localStorage.removeItem(localeChoice);
     }
   } catch (error) {
-    // Language storage can be blocked; the proxy still asks for English.
+    // Language storage can be blocked; LibreChat then follows the browser language.
   }
 
   if (!navigator.serviceWorker) {

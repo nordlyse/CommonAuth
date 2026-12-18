@@ -116,7 +116,13 @@ Raise the query on the registration address, for example `prefix-scope.js?v=20`.
 
 The service worker and the portal page are inside the token-exchange image. When those two files change, rebuild only the token-exchange image. The Mentingo and CRM images stay as they are.
 
-## 9. Check
+## 9. Start language
+
+The application starts in the browser's local language when that language is one the application includes. Use the first browser language the application can show. If that language is missing, or the application cannot start in it, the application starts in English.
+
+Do not pin the new application to English, or to any other language, while a supported local language is available. If a proxy sits in front, it forwards the browser `Accept-Language` header. A boot script does not write a fixed language when the browser has not chosen one.
+
+## 10. Check
 
 1. Sign in as `admin` / `admin` at `http://common.localhost/login`.
 2. The new button is visible. If it is missing, the catalog row or the token-exchange process is stale.
@@ -124,3 +130,4 @@ The service worker and the portal page are inside the token-exchange image. When
 4. The application user name is `admin` and the email is `admin@common.localhost`.
 5. One page inside the application and one API call return 200. A 404 on root `/api` or `/static` means the prefix script or the service worker did not run.
 6. Another application's button still opens. If it does not, the new application removed the portal service worker.
+7. The application starts in the browser language when that language is available. Otherwise it starts in English.

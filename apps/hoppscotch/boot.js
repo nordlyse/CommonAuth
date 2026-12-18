@@ -7,20 +7,28 @@
   }
 
   var localeChoice = "commonauth-hoppscotch-locale";
-  if (!localStorage.getItem(localeChoice)) {
-    var stamp = new Date().toISOString();
-    localStorage.setItem("persistence.v1:locale", JSON.stringify({
-      json: {
-        schemaVersion: 1,
-        metadata: {
-          createdAt: stamp,
-          updatedAt: stamp,
-          namespace: "persistence.v1"
-        },
-        data: "en"
+  try {
+    // Drop the earlier forced English choice so the browser language can apply.
+    if (localStorage.getItem(localeChoice) === "en") {
+      var stored = localStorage.getItem("persistence.v1:locale");
+      var forced = false;
+      if (stored) {
+        try {
+          var parsed = JSON.parse(stored);
+          forced = parsed && parsed.json && parsed.json.data === "en";
+        } catch (error) {
+          forced = stored === "en" || stored === "\"en\"";
+        }
+      } else {
+        forced = true;
       }
-    }));
-    localStorage.setItem(localeChoice, "en");
+      if (forced) {
+        localStorage.removeItem("persistence.v1:locale");
+      }
+      localStorage.removeItem(localeChoice);
+    }
+  } catch (error) {
+    // Language storage can be blocked; Hoppscotch then follows the browser language.
   }
 
   if (!navigator.serviceWorker) {

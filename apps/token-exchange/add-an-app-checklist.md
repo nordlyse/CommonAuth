@@ -53,9 +53,15 @@ When the application runs at the root path:
 - [ ] `{prefix}` is in both `prefix-scope.js` lists. The registration query was raised (`?v=`).
 - [ ] Only the token-exchange image was rebuilt.
 
+## Start language
+
+- [ ] The application starts in the browser language when that language is available. Otherwise it starts in English.
+- [ ] A proxy forwards `Accept-Language`. A boot script does not pin a language over an empty choice.
+
 ## Last look
 
 - [ ] The button is visible and does not ask for a second password.
 - [ ] The person in the application is `admin` / `admin@common.localhost`.
 - [ ] One page and one API call return 200.
 - [ ] The other application buttons still open.
+- [ ] The application starts in the browser language when that language is available. Otherwise it starts in English.

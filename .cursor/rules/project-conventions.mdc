@@ -1,5 +1,5 @@
 ---
-description: Licences, git identity, English text, and the add/insert wording rule
+description: Licences, git identity, English text, start language, and the add/insert wording rule
 alwaysApply: true
 ---
 
@@ -26,6 +26,14 @@ If another identity is present, strip it before the push. Do not push until the 
 ## Language
 
 Comments, class names, `README.md`, docs, and other written text are English.
+
+## Start language
+
+Each application on this host starts in the browser's local language when that application includes that language. Use the first browser language the application can show. If that language is missing, or the application cannot start in it, start in English.
+
+Do not pin an application to English, or to any other language, while a local language it supports is available. A proxy forwards the browser `Accept-Language` header. A boot script does not write a fixed language over an empty choice.
+
+Check this when another application is added, before the last look in `apps/token-exchange/add-an-app.md`.
 
 ## Wording
 
