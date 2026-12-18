@@ -1306,6 +1306,9 @@ services:
       JWT_REFRESH_SECRET: 8e3d1a6c5b2947f08e3d1a6c5b2947f01a6c5b2947f08e3d5b2947f08e3d1a6c
       CREDS_KEY: c0ffee01c0ffee02c0ffee03c0ffee04c0ffee05c0ffee06c0ffee07c0ffee08
       CREDS_IV: 12ab34cd56ef780912ab34cd56ef7809
+    volumes:
+      - ./apps/librechat/openid-http.js:/opt/commonauth/openid-http.js:ro
+    command: ["sh", "-c", "node /opt/commonauth/openid-http.js && npm run backend"]
     depends_on:
       librechat-client:
         condition: service_completed_successfully
