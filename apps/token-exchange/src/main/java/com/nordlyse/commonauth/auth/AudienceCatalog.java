@@ -22,7 +22,8 @@ public class AudienceCatalog {
             new Audience("poznote", "Poznote", "/poznote/", "http://poznote:80"),
             new Audience("atomiccrm", "Atomic CRM", "/atomiccrm/", "http://atomiccrm-web:80"),
             new Audience("hoppscotch", "Hoppscotch", "/hoppscotch/", "http://hoppscotch:80"),
-            new Audience("librechat", "LibreChat", "/librechat/", "http://librechat:3080")
+            new Audience("librechat", "LibreChat", "/librechat/", "http://librechat:3080"),
+            new Audience("crumbs", "Crumbs", "/crumbs/", "http://crumbs:3000")
     );
 
     public List<Audience> all() {
@@ -80,6 +81,9 @@ public class AudienceCatalog {
         }
         if (path.startsWith("/librechat")) {
             return find("librechat");
+        }
+        if (path.startsWith("/crumbs")) {
+            return find("crumbs");
         }
         return Optional.empty();
     }

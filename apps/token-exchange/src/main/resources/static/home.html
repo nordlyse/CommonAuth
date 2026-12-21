@@ -97,7 +97,7 @@
     }
 
     const scopeReady = ("serviceWorker" in navigator)
-      ? navigator.serviceWorker.register("/prefix-scope.js?v=34").then(function () { return navigator.serviceWorker.ready; })
+      ? navigator.serviceWorker.register("/prefix-scope.js?v=35").then(function () { return navigator.serviceWorker.ready; })
       : Promise.resolve();
 
     async function openSystem(item, button) {
@@ -160,6 +160,9 @@
       }
       if (item.id === "librechat") {
         return "/librechat/oauth/openid";
+      }
+      if (item.id === "crumbs") {
+        return "/crumbs/api/auth/oauth/oidc";
       }
       return item.path;
     }

@@ -333,6 +333,23 @@
       "webOrigins": [
         "http://common.localhost"
       ]
+    },
+    {
+      "clientId": "crumbs",
+      "name": "Crumbs",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "crumbs-secret",
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": true,
+      "redirectUris": [
+        "http://common.localhost/crumbs/api/auth/oauth/oidc/callback"
+      ],
+      "webOrigins": [
+        "http://common.localhost"
+      ]
     }
   ],
   "users": [

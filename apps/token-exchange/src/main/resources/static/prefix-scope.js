@@ -1,4 +1,4 @@
-const appPrefixes = ["/sharkord", "/clearflask", "/alexandrie", "/crm", "/mentingo", "/meerkat", "/videocall", "/videocall-api", "/glitchtip", "/4gaboards", "/doska", "/poznote", "/atomiccrm", "/hoppscotch", "/librechat"];
+const appPrefixes = ["/sharkord", "/clearflask", "/alexandrie", "/crm", "/mentingo", "/meerkat", "/videocall", "/videocall-api", "/glitchtip", "/4gaboards", "/doska", "/poznote", "/atomiccrm", "/hoppscotch", "/librechat", "/crumbs"];
 const prefixByClient = new Map();
 const navPrefixByClient = new Map();
 const ownedPrefixes = [
@@ -28,6 +28,7 @@ const ownedPrefixes = [
   "/hoppscotch",
   "/hoppscotch-gate",
   "/librechat",
+  "/crumbs",
   "/api/auth"
 ];
 
@@ -74,6 +75,33 @@ function librechatSharedPath(pathname) {
     || pathname === "/logout" || pathname.indexOf("/logout/") === 0;
 }
 
+function crumbsSharedPath(pathname) {
+  return pathname === "/login" || pathname.indexOf("/login/") === 0
+    || pathname === "/setup" || pathname.indexOf("/setup/") === 0
+    || pathname === "/api" || pathname.indexOf("/api/") === 0;
+}
+
+function crumbsPath(pathname) {
+  return pathname === "/crumbs" || pathname.indexOf("/crumbs/") === 0;
+}
+
+async function crumbsCaller(event) {
+  if (event.request.mode === "navigate") {
+    if (!event.request.referrer) {
+      return false;
+    }
+    return crumbsPath(new URL(event.request.referrer).pathname);
+  }
+  const client = event.clientId ? await self.clients.get(event.clientId) : null;
+  if (client && crumbsPath(new URL(client.url).pathname)) {
+    return true;
+  }
+  if (event.request.referrer && crumbsPath(new URL(event.request.referrer).pathname)) {
+    return true;
+  }
+  return false;
+}
+
 function librechatPath(pathname) {
   return pathname === "/librechat" || pathname.indexOf("/librechat/") === 0;
 }
@@ -102,6 +130,13 @@ async function ownedFetch(event, url) {
       return Response.redirect(url.toString(), 302);
     }
     return fetchPrefixed(event, url, "/librechat");
+  }
+  if (crumbsSharedPath(url.pathname) && await crumbsCaller(event)) {
+    url.pathname = "/crumbs" + url.pathname;
+    if (event.request.mode === "navigate") {
+      return Response.redirect(url.toString(), 302);
+    }
+    return fetchPrefixed(event, url, "/crumbs");
   }
   if (event.request.mode !== "navigate" && doskaRootApi(url.pathname)) {
     return doskaOwnedFetch(event, url);

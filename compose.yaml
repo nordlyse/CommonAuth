@@ -91,6 +91,8 @@ services:
         condition: service_healthy
       librechat-client:
         condition: service_completed_successfully
+      crumbs-client:
+        condition: service_completed_successfully
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=common-net"
@@ -99,7 +101,7 @@ services:
       - "traefik.http.middlewares.common-token.forwardauth.trustForwardHeader=true"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.Content-Security-Policy=frame-ancestors 'self' http://common.localhost"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.X-Frame-Options="
-      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`) && !PathPrefix(`/4gaboards`) && !PathPrefix(`/doska`) && !PathPrefix(`/poznote`) && !PathPrefix(`/atomiccrm`) && !PathPrefix(`/hoppscotch`) && !PathPrefix(`/librechat`)"
+      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`) && !PathPrefix(`/4gaboards`) && !PathPrefix(`/doska`) && !PathPrefix(`/poznote`) && !PathPrefix(`/atomiccrm`) && !PathPrefix(`/hoppscotch`) && !PathPrefix(`/librechat`) && !PathPrefix(`/crumbs`)"
       - "traefik.http.routers.portal.entrypoints=web"
       - "traefik.http.routers.portal.priority=1"
       - "traefik.http.routers.portal.service=portal"
@@ -1350,6 +1352,83 @@ services:
       - "traefik.http.services.librechat-proxy.loadbalancer.server.port=8080"
     restart: unless-stopped
 
+  crumbs-client:
+    image: node:22-bookworm-slim
+    container_name: common-crumbs-client
+    entrypoint: ["node", "/opt/commonauth/client.js"]
+    volumes:
+      - ./apps/crumbs/client.js:/opt/commonauth/client.js:ro
+      - ./apps/crumbs/client.json:/opt/commonauth/client.json:ro
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    restart: "no"
+
+  crumbs:
+    image: ghcr.io/bretzel-app/crumbs:0.38.0
+    container_name: common-crumbs
+    environment:
+      NODE_ENV: production
+      DATA_DIR: /data
+      DATABASE_URL: /data/crumbs.db
+      ORIGIN: http://common.localhost/crumbs
+      ADDRESS_HEADER: X-Forwarded-For
+      XFF_DEPTH: "1"
+      AUTH_OIDC_ISSUER: http://common.localhost/auth/realms/common
+      AUTH_OIDC_CLIENT_ID: crumbs
+      AUTH_OIDC_CLIENT_SECRET: crumbs-secret
+      AUTH_OIDC_DISPLAY_NAME: Keycloak
+    volumes:
+      - crumbs-data:/data
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    restart: unless-stopped
+
+  crumbs-seed:
+    image: ghcr.io/bretzel-app/crumbs:0.38.0
+    container_name: common-crumbs-seed
+    entrypoint: ["node", "/opt/commonauth/seed.js"]
+    volumes:
+      - crumbs-data:/data
+      - ./apps/crumbs/seed.js:/opt/commonauth/seed.js:ro
+    depends_on:
+      crumbs:
+        condition: service_healthy
+    restart: "no"
+
+  crumbs-proxy:
+    image: nginx:1.27-alpine
+    container_name: common-crumbs-proxy
+    depends_on:
+      crumbs-seed:
+        condition: service_completed_successfully
+    volumes:
+      - ./apps/crumbs/proxy.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./apps/crumbs/boot.js:/etc/nginx/crumbs-boot.js:ro
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=common-net"
+      - "traefik.http.routers.crumbs.rule=Host(`common.localhost`) && PathPrefix(`/crumbs`)"
+      - "traefik.http.routers.crumbs.entrypoints=web"
+      - "traefik.http.routers.crumbs.priority=50"
+      - "traefik.http.routers.crumbs.middlewares=common-token@docker,frame@docker"
+      - "traefik.http.routers.crumbs.service=crumbs-proxy"
+      - "traefik.http.services.crumbs-proxy.loadbalancer.server.port=8080"
+    restart: unless-stopped
+
 networks:
   default:
     name: common-net
@@ -1381,3 +1460,4 @@ volumes:
   atomiccrm-db-data:
   hoppscotch-db-data:
   librechat-db-data:
+  crumbs-data:
