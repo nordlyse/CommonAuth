@@ -13,6 +13,17 @@
       --paper: #f4f1ea;
       --card: #fffdf8;
       --accent: #0f6e56;
+      --notice: #8a3b12;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --ink: #f2eee6;
+      --muted: #b8b1a4;
+      --line: #3d372f;
+      --paper: #141210;
+      --card: #1d1915;
+      --accent: #3dba96;
+      --notice: #f0b089;
     }
     * { box-sizing: border-box; }
     body {
@@ -26,6 +37,7 @@
     }
     header {
       display: flex;
+      flex-wrap: wrap;
       gap: 16px;
       align-items: center;
       justify-content: space-between;
@@ -35,6 +47,12 @@
     }
     h1 { margin: 0; font-size: 22px; font-weight: 650; }
     p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
     a.button, button {
       font: inherit;
       border: 1px solid var(--accent);
@@ -44,6 +62,7 @@
       padding: 8px 14px;
       text-decoration: none;
       cursor: pointer;
+      white-space: nowrap;
     }
     button.secondary, a.secondary {
       background: transparent;
@@ -51,16 +70,24 @@
     }
     button[aria-pressed="true"] { outline: 2px solid var(--ink); }
     nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px; }
-    #notice { margin: 0 20px; color: #8a3b12; min-height: 0; }
+    #notice { margin: 0 20px; color: var(--notice); min-height: 0; }
     iframe {
       flex: 1;
       width: 100%;
       border: 0;
       border-top: 1px solid var(--line);
-      background: white;
+      background: var(--card);
     }
     #welcome { padding: 28px 20px; max-width: 42rem; }
   </style>
+  <script>
+    (function () {
+      var stored = localStorage.getItem("commonauth-theme");
+      var dark = stored === "dark" || (stored !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      document.documentElement.style.colorScheme = dark ? "dark" : "light";
+    })();
+  </script>
 </head>
 <body>
   <header>
@@ -68,7 +95,10 @@
       <h1>CommonAuth</h1>
       <p id="status">One sign-in for every system on this host.</p>
     </div>
-    <div id="account"></div>
+    <div class="header-actions">
+      <button type="button" class="secondary" id="theme-toggle">Dark mode</button>
+      <div id="account"></div>
+    </div>
   </header>
   <nav id="links" hidden></nav>
   <p id="notice"></p>
@@ -84,7 +114,33 @@
     const welcome = document.getElementById("welcome");
     const frame = document.getElementById("system-frame");
     const status = document.getElementById("status");
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeKey = "commonauth-theme";
     let currentSession = null;
+
+    function themeIsDark() {
+      return document.documentElement.dataset.theme === "dark";
+    }
+
+    function applyTheme(dark) {
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      themeToggle.textContent = dark ? "Light mode" : "Dark mode";
+      themeToggle.setAttribute("aria-pressed", dark ? "true" : "false");
+    }
+
+    applyTheme(themeIsDark());
+    themeToggle.addEventListener("click", function () {
+      const dark = !themeIsDark();
+      localStorage.setItem(themeKey, dark ? "dark" : "light");
+      applyTheme(dark);
+    });
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (event) {
+      if (localStorage.getItem(themeKey) === "light" || localStorage.getItem(themeKey) === "dark") {
+        return;
+      }
+      applyTheme(event.matches);
+    });
 
     function escapeText(value) {
       return String(value).replace(/[&<>"']/g, function (ch) {
