@@ -93,6 +93,8 @@ services:
         condition: service_completed_successfully
       crumbs-client:
         condition: service_completed_successfully
+      solidinvoice-client:
+        condition: service_completed_successfully
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=common-net"
@@ -101,7 +103,7 @@ services:
       - "traefik.http.middlewares.common-token.forwardauth.trustForwardHeader=true"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.Content-Security-Policy=frame-ancestors 'self' http://common.localhost"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.X-Frame-Options="
-      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`) && !PathPrefix(`/4gaboards`) && !PathPrefix(`/doska`) && !PathPrefix(`/poznote`) && !PathPrefix(`/atomiccrm`) && !PathPrefix(`/hoppscotch`) && !PathPrefix(`/librechat`) && !PathPrefix(`/crumbs`)"
+      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`) && !PathPrefix(`/4gaboards`) && !PathPrefix(`/doska`) && !PathPrefix(`/poznote`) && !PathPrefix(`/atomiccrm`) && !PathPrefix(`/hoppscotch`) && !PathPrefix(`/librechat`) && !PathPrefix(`/crumbs`) && !PathPrefix(`/solidinvoice`)"
       - "traefik.http.routers.portal.entrypoints=web"
       - "traefik.http.routers.portal.priority=1"
       - "traefik.http.routers.portal.service=portal"
@@ -1429,6 +1431,82 @@ services:
       - "traefik.http.services.crumbs-proxy.loadbalancer.server.port=8080"
     restart: unless-stopped
 
+  solidinvoice-init:
+    image: node:22-alpine
+    container_name: common-solidinvoice-init
+    command: ["node", "/opt/commonauth/init.js"]
+    volumes:
+      - ./apps/solidinvoice/init.js:/opt/commonauth/init.js:ro
+      - solidinvoice-secrets:/secrets
+    restart: "no"
+
+  solidinvoice-client:
+    image: node:22-bookworm-slim
+    container_name: common-solidinvoice-client
+    entrypoint: ["node", "/opt/commonauth/client.js"]
+    volumes:
+      - ./apps/solidinvoice/client.js:/opt/commonauth/client.js:ro
+      - ./apps/solidinvoice/client.json:/opt/commonauth/client.json:ro
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    restart: "no"
+
+  solidinvoice:
+    image: solidinvoice/solidinvoice:3.1.4
+    container_name: common-solidinvoice
+    entrypoint: ["/bin/sh", "/opt/commonauth/entrypoint.sh"]
+    command: []
+    environment:
+      COMMON_SSO_SECRET_FILE: /run/secrets/common_sso_secret
+      SOLIDINVOICE_ENV: prod
+      SOLIDINVOICE_DEBUG: "0"
+      SERVER_NAME: ":8765"
+      SYMFONY_TRUSTED_PROXIES: "private_ranges"
+    volumes:
+      - solidinvoice-data:/etc/solidinvoice
+      - solidinvoice-secrets:/run/secrets:ro
+      - ./apps/solidinvoice:/opt/commonauth:ro
+    depends_on:
+      solidinvoice-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8765/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 120s
+    restart: unless-stopped
+
+  solidinvoice-gate:
+    image: node:22-alpine
+    container_name: common-solidinvoice-gate
+    command: ["node", "/opt/commonauth/gate.js"]
+    environment:
+      COMMON_SSO_SECRET_FILE: /run/secrets/common_sso_secret
+      SOLIDINVOICE_UPSTREAM: http://solidinvoice:8765
+      KEYCLOAK_INTROSPECTION_URL: http://keycloak:8080/auth/realms/common/protocol/openid-connect/token/introspect
+      SOLIDINVOICE_CLIENT_SECRET: solidinvoice-secret
+      PUBLIC_ORIGIN: http://common.localhost
+    volumes:
+      - ./apps/solidinvoice/gate.js:/opt/commonauth/gate.js:ro
+      - solidinvoice-secrets:/run/secrets:ro
+    depends_on:
+      solidinvoice:
+        condition: service_healthy
+      solidinvoice-client:
+        condition: service_completed_successfully
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=common-net"
+      - "traefik.http.routers.solidinvoice.rule=Host(`common.localhost`) && PathPrefix(`/solidinvoice`)"
+      - "traefik.http.routers.solidinvoice.entrypoints=web"
+      - "traefik.http.routers.solidinvoice.priority=50"
+      - "traefik.http.routers.solidinvoice.middlewares=common-token@docker,frame@docker"
+      - "traefik.http.routers.solidinvoice.service=solidinvoice-gate"
+      - "traefik.http.services.solidinvoice-gate.loadbalancer.server.port=8080"
+    restart: unless-stopped
+
 networks:
   default:
     name: common-net
@@ -1461,3 +1539,5 @@ volumes:
   hoppscotch-db-data:
   librechat-db-data:
   crumbs-data:
+  solidinvoice-data:
+  solidinvoice-secrets:
