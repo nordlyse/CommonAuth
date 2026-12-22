@@ -12,7 +12,7 @@ docker compose ps solidinvoice solidinvoice-gate
 docker compose logs --tail=100 solidinvoice-init solidinvoice-client solidinvoice solidinvoice-gate
 ```
 
-Open [http://common.localhost/](http://common.localhost/), sign in as `demo` / `demo` or `admin` / `admin`, and choose **SolidInvoice**. You can also open `/solidinvoice/` while signed in. There is no second application password prompt.
+Open [http://common.localhost/](http://common.localhost/), sign in as `demo` / `demo` or `admin` / `admin`, and choose **SolidInvoice**. You can also open `/solidinvoice/` while signed in. There is no second application password prompt. The native account email is `demo@common.localhost` or `admin@common.localhost`, and the first name is the portal username, `demo` or `admin`.
 
 On first start:
 
@@ -50,7 +50,7 @@ Run the Node tests from the repository root with Node.js 22:
 node --test apps/solidinvoice/*.test.js
 ```
 
-These are gateway/bootstrap regression checks, not a substitute for native browser acceptance. For a manual smoke check, wait for the services to be healthy, sign in through the portal, open SolidInvoice, and confirm the native company onboarding page. Check another portal account in a separate browser session to confirm it does not inherit the first account's company access. Do not add or send invoices, collect payments, or send mail as part of this check.
+These are gateway regression checks. For a manual smoke check, wait for the services to be healthy, sign in through the portal, open SolidInvoice, and confirm the native company onboarding page. Check another portal account in a separate browser session to confirm it does not inherit the first account's company access. Do not add or send invoices, collect payments, or send mail as part of this check.
 
 To restart only the native app and gate without removing their volumes:
 

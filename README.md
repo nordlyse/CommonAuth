@@ -38,11 +38,11 @@ The machine publishes port `80`. Traefik listens there and forwards each path to
 | Hoppscotch | [http://common.localhost/hoppscotch/](http://common.localhost/hoppscotch/) | `80` | API client. The same person is signed in. The account name is the portal username, `admin` or `demo`. API at `/hoppscotch/backend` |
 | LibreChat | [http://common.localhost/librechat/](http://common.localhost/librechat/) | `3080` | Chat. Keycloak OpenID signs in that same person. The account name is the portal username, `admin` or `demo` |
 | Crumbs | [http://common.localhost/crumbs/](http://common.localhost/crumbs/) | `3000` | Notes. Keycloak OIDC signs in that same person. The account name is the portal username, `admin` or `demo` |
-| SolidInvoice 3.1.4 | [http://common.localhost/solidinvoice/](http://common.localhost/solidinvoice/) | Gate `8080`, app `8765` | Invoicing. Native SSO signs in that same person using a verified Keycloak identity. New accounts follow normal company onboarding, without access to existing companies |
+| SolidInvoice | [http://common.localhost/solidinvoice/](http://common.localhost/solidinvoice/) | Gate `8080`, app `8765` | Invoicing. Native SSO signs in that same person. The account email is `admin@common.localhost` or `demo@common.localhost`, and the first name is the portal username. A new account follows company onboarding and does not see another person's companies |
 
-Meerkat, Videocall, GlitchTip, 4ga Boards, Doska, Poznote, Hoppscotch, LibreChat, and Crumbs keep their own session cookie after sign-in. SolidInvoice keeps its native session cookies in isolated server-side cookie jars, not in the browser, and validates the CommonAuth identity on every request. Its [setup and security notes](apps/solidinvoice/README.md) explain the integration. The steps for another system are in `apps/token-exchange/add-an-app.md`.
+Meerkat, Videocall, GlitchTip, 4ga Boards, Doska, Poznote, Hoppscotch, LibreChat, and Crumbs keep their own session cookie after sign-in. SolidInvoice keeps its native session cookies on the server, not in the browser, and checks the CommonAuth identity on every request. Its [setup notes](apps/solidinvoice/README.md) explain the integration. The steps for another system are in `apps/token-exchange/add-an-app.md`.
 
-Each system starts in the browser language when that system includes the language. If the language is missing, or the system cannot start in it, the system starts in English.
+Each system starts in the browser language when that system includes the language. If the language is missing, or the system cannot start in it, the system starts in English. SolidInvoice `3.1.4` ships English translations only, so it starts in English.
 
 A signed-in caller can ask the Java service to call another system with the exchanged token:
 
