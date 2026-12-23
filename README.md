@@ -11,7 +11,7 @@ The browser uses one host, `common.localhost`, the same way core-app keeps its s
 - **Traefik 3.0** routes every request on `common.localhost`.
 - **Keycloak 26.4.2** holds the realm `common` under `/auth`.
 - **token-exchange** in `apps/token-exchange` is the sign-in page and the Java service that swaps tokens.
-- **Sharkord**, **CRM**, **ClearFlask**, **Alexandrie**, **Mentingo**, **Meerkat**, **Videocall**, **GlitchTip**, **4ga Boards**, **Doska**, **Poznote**, **Atomic CRM**, **Hoppscotch**, **LibreChat**, **Crumbs**, and **SolidInvoice** are the systems behind that host.
+- **Sharkord**, **CRM**, **ClearFlask**, **Alexandrie**, **Mentingo**, **Meerkat**, **Videocall**, **GlitchTip**, **4ga Boards**, **Doska**, **Poznote**, **Atomic CRM**, **Hoppscotch**, **LibreChat**, **Crumbs**, **SolidInvoice**, and **Graphite** are the systems behind that host.
 
 ## Systems
 
@@ -39,10 +39,11 @@ The machine publishes port `80`. Traefik listens there and forwards each path to
 | LibreChat | [http://common.localhost/librechat/](http://common.localhost/librechat/) | `3080` | Chat. Keycloak OpenID signs in that same person. The account name is the portal username, `admin` or `demo` |
 | Crumbs | [http://common.localhost/crumbs/](http://common.localhost/crumbs/) | `3000` | Notes. Keycloak OIDC signs in that same person. The account name is the portal username, `admin` or `demo` |
 | SolidInvoice | [http://common.localhost/solidinvoice/](http://common.localhost/solidinvoice/) | Gate `8080`, app `8765` | Invoicing. Native SSO signs in that same person. The account email is `admin@common.localhost` or `demo@common.localhost`, and the first name is the portal username. A new account follows company onboarding and does not see another person's companies |
+| Graphite | [http://common.localhost/graphite/](http://common.localhost/graphite/) | `8080` | Graphics editor. The portal session opens it. Graphite has no account form. Documents stay in the browser |
 
-Meerkat, Videocall, GlitchTip, 4ga Boards, Doska, Poznote, Hoppscotch, LibreChat, and Crumbs keep their own session cookie after sign-in. SolidInvoice keeps its native session cookies on the server, not in the browser, and checks the CommonAuth identity on every request. Its [setup notes](apps/solidinvoice/README.md) explain the integration. The steps for another system are in `apps/token-exchange/add-an-app.md`.
+Meerkat, Videocall, GlitchTip, 4ga Boards, Doska, Poznote, Hoppscotch, LibreChat, and Crumbs keep their own session cookie after sign-in. SolidInvoice keeps its native session cookies on the server, not in the browser, and checks the CommonAuth identity on every request. Its [setup notes](apps/solidinvoice/README.md) explain the integration. Graphite has no application account. The portal session is what opens it, and its [setup notes](apps/graphite/README.md) describe that. The steps for another system are in `apps/token-exchange/add-an-app.md`.
 
-Each system starts in the browser language when that system includes the language. If the language is missing, or the system cannot start in it, the system starts in English. SolidInvoice `3.1.4` ships English translations only, so it starts in English.
+Each system starts in the browser language when that system includes the language. If the language is missing, or the system cannot start in it, the system starts in English. SolidInvoice `3.1.4` ships English translations only, so it starts in English. Graphite ships an English interface, so it starts in English. Dates in its About dialog follow the browser locale.
 
 A signed-in caller can ask the Java service to call another system with the exchanged token:
 
@@ -63,7 +64,7 @@ Port `80` must be free. Another stack on `app.localhost` can keep running; this 
 docker compose up --build
 ```
 
-The first run builds the token exchange service, CRM, Mentingo, and Atomic CRM. Mentingo and Atomic CRM compile from their upstream repositories and take a long time. The first LibreChat start also pulls its image and takes a long time. The first Crumbs start pulls its image. SolidInvoice pulls the pinned `3.1.4` image, generates private persistent secrets, and automatically installs SQLite on its first start. Wait for the native app to become healthy before opening `/solidinvoice/`. Its data and secrets survive container restarts in named volumes.
+The first run builds the token exchange service, CRM, Mentingo, Atomic CRM, and Graphite. Mentingo and Atomic CRM compile from their upstream repositories and take a long time. The Graphite image downloads the official static editor. The first LibreChat start also pulls its image and takes a long time. The first Crumbs start pulls its image. SolidInvoice pulls the pinned `3.1.4` image, generates private persistent secrets, and automatically installs SQLite on its first start. Wait for the native app to become healthy before opening `/solidinvoice/`. Its data and secrets survive container restarts in named volumes.
 
 Sharkord also publishes `40000/tcp` and `40000/udp` for voice.
 
@@ -89,6 +90,7 @@ Each application on this host is MIT or Apache-2.0.
 | LibreChat | MIT |
 | Crumbs | MIT |
 | SolidInvoice | MIT |
+| Graphite | MIT or Apache-2.0 |
 
 Keycloak, Traefik, Spring Boot, Maven, RustFS, MailHog, Bun, LocalStack, and FerretDB are MIT or Apache-2.0. FerretDB keeps LibreChat data on PostgreSQL. The DocumentDB extension inside that image is MIT.
 
@@ -103,6 +105,7 @@ These pieces are not MIT or Apache-2.0. They stay because the selected systems d
 | nginx | BSD-2-Clause | Mentingo web image |
 | MySQL 8.0 | GPL-2.0 | Alexandrie. Its server only opens a MySQL connection |
 | MariaDB 10.5 | GPL-2.0 | ClearFlask search. DynamoDB and S3 run on LocalStack |
+| Graphite branding icons | Graphite Branding License | Official Graphite builds include those icons. The editor software stays MIT or Apache-2.0 |
 
 ## Repository
 

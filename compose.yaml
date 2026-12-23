@@ -95,6 +95,8 @@ services:
         condition: service_completed_successfully
       solidinvoice-client:
         condition: service_completed_successfully
+      graphite-client:
+        condition: service_completed_successfully
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=common-net"
@@ -103,7 +105,7 @@ services:
       - "traefik.http.middlewares.common-token.forwardauth.trustForwardHeader=true"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.Content-Security-Policy=frame-ancestors 'self' http://common.localhost"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.X-Frame-Options="
-      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`) && !PathPrefix(`/4gaboards`) && !PathPrefix(`/doska`) && !PathPrefix(`/poznote`) && !PathPrefix(`/atomiccrm`) && !PathPrefix(`/hoppscotch`) && !PathPrefix(`/librechat`) && !PathPrefix(`/crumbs`) && !PathPrefix(`/solidinvoice`)"
+      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`) && !PathPrefix(`/4gaboards`) && !PathPrefix(`/doska`) && !PathPrefix(`/poznote`) && !PathPrefix(`/atomiccrm`) && !PathPrefix(`/hoppscotch`) && !PathPrefix(`/librechat`) && !PathPrefix(`/crumbs`) && !PathPrefix(`/solidinvoice`) && !PathPrefix(`/graphite`)"
       - "traefik.http.routers.portal.entrypoints=web"
       - "traefik.http.routers.portal.priority=1"
       - "traefik.http.routers.portal.service=portal"
@@ -1505,6 +1507,39 @@ services:
       - "traefik.http.routers.solidinvoice.middlewares=common-token@docker,frame@docker"
       - "traefik.http.routers.solidinvoice.service=solidinvoice-gate"
       - "traefik.http.services.solidinvoice-gate.loadbalancer.server.port=8080"
+    restart: unless-stopped
+
+  graphite-client:
+    image: node:22-bookworm-slim
+    container_name: common-graphite-client
+    entrypoint: ["node", "/opt/commonauth/client.js"]
+    volumes:
+      - ./apps/graphite/client.js:/opt/commonauth/client.js:ro
+      - ./apps/graphite/client.json:/opt/commonauth/client.json:ro
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    restart: "no"
+
+  graphite:
+    build: ./apps/graphite
+    image: common-graphite
+    container_name: common-graphite
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/graphite/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=common-net"
+      - "traefik.http.routers.graphite.rule=Host(`common.localhost`) && PathPrefix(`/graphite`)"
+      - "traefik.http.routers.graphite.entrypoints=web"
+      - "traefik.http.routers.graphite.priority=50"
+      - "traefik.http.routers.graphite.middlewares=common-token@docker,frame@docker"
+      - "traefik.http.routers.graphite.service=graphite"
+      - "traefik.http.services.graphite.loadbalancer.server.port=8080"
     restart: unless-stopped
 
 networks:
