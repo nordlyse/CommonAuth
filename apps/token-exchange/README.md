@@ -22,7 +22,7 @@ Keycloak clients in realm `common`:
 | --- | --- |
 | `portal` | The one browser sign-in. Standard authorization code. Secret `portal-secret`. |
 | `exchange` | Server-side token exchange only. No browser login. Secret `exchange-secret`. |
-| `sharkord`, `crm`, `clearflask`, `alexandrie`, `mentingo` | Audience of an exchanged access token. One client per app. |
+| `sharkord`, `crm`, `clearflask`, `alexandrie`, `mentingo`, `meerkat`, `videocall`, `glitchtip`, `4gaboards`, `doska`, `poznote`, `atomiccrm`, `hoppscotch`, `librechat`, `crumbs`, `solidinvoice`, `graphite` | Audience of an exchanged access token. One client per app. |
 
 ## One sign-in
 
@@ -125,13 +125,25 @@ A held app token is reused until 15 seconds before its expiry. If the portal acc
 | `/clearflask` | `clearflask` | Bearer token for client `clearflask` | `http://clearflask-server:8080` |
 | `/alexandrie`, `/alexandrie-api` | `alexandrie` | Bearer token for client `alexandrie` | `http://alexandrie-backend:8201` |
 | `/mentingo`, `/mentingo-api` | `mentingo` | Bearer token for client `mentingo` | `http://mentingo-api:3000` |
+| `/meerkat` | `meerkat` | Bearer token for client `meerkat` | `http://meerkat:8080` |
+| `/videocall`, `/videocall-api` | `videocall` | Bearer token for client `videocall` | `http://videocall-ui:80` |
+| `/glitchtip` | `glitchtip` | Bearer token for client `glitchtip` | `http://glitchtip:8000` |
+| `/4gaboards` | `4gaboards` | Bearer token for client `4gaboards` | `http://boards:1337` |
+| `/doska` | `doska` | Bearer token for client `doska` | `http://doska:3000` |
+| `/poznote` | `poznote` | Bearer token for client `poznote` | `http://poznote:80` |
+| `/atomiccrm`, `/atomiccrm-api` | `atomiccrm` | Bearer token for client `atomiccrm` | `http://atomiccrm-web:80` |
+| `/hoppscotch`, `/hoppscotch-gate` | `hoppscotch` | Bearer token for client `hoppscotch` | `http://hoppscotch:80` |
+| `/librechat` | `librechat` | Bearer token for client `librechat` | `http://librechat:3080` |
+| `/crumbs` | `crumbs` | Bearer token for client `crumbs` | `http://crumbs:3000` |
+| `/solidinvoice` | `solidinvoice` | Bearer token for client `solidinvoice` | `http://solidinvoice-gate:8080/solidinvoice` |
+| `/graphite` | `graphite` | Bearer token for client `graphite` | `http://graphite:8080/graphite` |
 | anything else | none | no exchanged token |  |
 
 The browser service worker (`prefix-scope.js`) keeps an app iframe's requests under that app's prefix, so Traefik still selects the matching audience.
 
 ## What each app does with the token
 
-Traefik adds the exchanged Bearer token on the way in. The five apps do not read that header to open their own screen. `home.html` starts a second, app-local session before the iframe loads. The portal session only decides *who* is signed in at Keycloak. The app session is what the app UI trusts.
+Traefik adds the exchanged Bearer token on the way in. Most apps do not read that header to open their own screen. `home.html` starts a second, app-local session before the iframe loads, or opens the app's Keycloak sign-in. The portal session only decides *who* is signed in at Keycloak. The app session is what the app UI trusts. Graphite has no app session. The portal session is what opens `/graphite/`.
 
 ```mermaid
 flowchart TD
@@ -157,6 +169,18 @@ flowchart TD
 | ClearFlask | `clearflask` | ClearFlask account cookie from its admin login |
 | Alexandrie | `alexandrie` | Alexandrie `Authorization` cookie plus `isLoggedIn` in IndexedDB |
 | Mentingo | `mentingo` | Mentingo login cookie from `/api/auth/login` |
+| Meerkat | `meerkat` | Meerkat session cookie after the Keycloak OIDC round trip |
+| Videocall | `videocall` | Videocall session cookie after the Keycloak OIDC round trip |
+| GlitchTip | `glitchtip` | GlitchTip session cookie after the Keycloak OIDC round trip |
+| 4ga Boards | `4gaboards` | Boards session cookie after the Keycloak OIDC round trip |
+| Doska | `doska` | Doska session cookie after the Keycloak OIDC round trip |
+| Poznote | `poznote` | Poznote session cookie after the Keycloak OIDC round trip |
+| Atomic CRM | `atomiccrm` | Atomic CRM token in `localStorage` from its own sign-in call |
+| Hoppscotch | `hoppscotch` | Hoppscotch session cookie after the gate issues a login token |
+| LibreChat | `librechat` | LibreChat session cookie after the Keycloak OpenID round trip |
+| Crumbs | `crumbs` | Crumbs session cookie after the Keycloak OIDC round trip |
+| SolidInvoice | `solidinvoice` | Native SolidInvoice cookies kept on the gate, checked on every request |
+| Graphite | `graphite` | No Graphite account. The portal session opens the editor |
 
 `POST /exchange/forward` can call an app from the server with the exchanged Bearer token. The home page does not use that endpoint. The iframe path above is the one in use.
 

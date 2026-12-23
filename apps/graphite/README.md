@@ -11,7 +11,7 @@ docker compose up --build -d
 docker compose ps graphite
 ```
 
-Open [http://common.localhost/](http://common.localhost/), sign in as `demo` / `demo` or `admin` / `admin`, and choose **Graphite**. There is no second password prompt.
+Wait until `graphite` is healthy. Open [http://common.localhost/](http://common.localhost/), sign in as `demo` / `demo` or `admin` / `admin`, and choose **Graphite**. You can also open `/graphite/` while signed in. There is no second password prompt. Without a portal session, `/graphite/` returns 401.
 
 The first image build downloads the official static files. The GitHub `latest-stable` release currently has no zip asset, so the build reads the same static editor from `https://editor.graphite.art` and removes the hosted analytics tag.
 
