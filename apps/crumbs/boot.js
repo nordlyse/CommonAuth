@@ -19,6 +19,10 @@
     "/atomiccrm",
     "/hoppscotch",
     "/librechat",
+    "/crumbs",
+    "/solidinvoice",
+    "/graphite",
+    "/mdbook",
     "/prefix-scope.js"
   ];
 

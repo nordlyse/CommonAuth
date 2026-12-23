@@ -1,0 +1,10 @@
+[book]
+title = "CommonAuth"
+description = "Shared sign-in notes built with mdBook"
+authors = ["CommonAuth"]
+language = "en"
+
+[output.html]
+site-url = "/mdbook/"
+git-repository-url = "https://github.com/nordlyse/CommonAuth"
+smart-punctuation = true

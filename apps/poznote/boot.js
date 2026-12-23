@@ -15,6 +15,14 @@
     "/glitchtip",
     "/4gaboards",
     "/doska",
+    "/poznote",
+    "/atomiccrm",
+    "/hoppscotch",
+    "/librechat",
+    "/crumbs",
+    "/solidinvoice",
+    "/graphite",
+    "/mdbook",
     "/prefix-scope.js"
   ];
 

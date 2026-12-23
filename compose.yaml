@@ -97,6 +97,8 @@ services:
         condition: service_completed_successfully
       graphite-client:
         condition: service_completed_successfully
+      mdbook-client:
+        condition: service_completed_successfully
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=common-net"
@@ -105,7 +107,7 @@ services:
       - "traefik.http.middlewares.common-token.forwardauth.trustForwardHeader=true"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.Content-Security-Policy=frame-ancestors 'self' http://common.localhost"
       - "traefik.http.middlewares.frame.headers.customResponseHeaders.X-Frame-Options="
-      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`) && !PathPrefix(`/4gaboards`) && !PathPrefix(`/doska`) && !PathPrefix(`/poznote`) && !PathPrefix(`/atomiccrm`) && !PathPrefix(`/hoppscotch`) && !PathPrefix(`/librechat`) && !PathPrefix(`/crumbs`) && !PathPrefix(`/solidinvoice`) && !PathPrefix(`/graphite`)"
+      - "traefik.http.routers.portal.rule=Host(`common.localhost`) && !PathPrefix(`/auth`) && !PathPrefix(`/sharkord`) && !PathPrefix(`/crm`) && !PathPrefix(`/clearflask`) && !PathPrefix(`/alexandrie`) && !PathPrefix(`/mentingo`) && !PathPrefix(`/meerkat`) && !PathPrefix(`/videocall`) && !PathPrefix(`/videocall-api`) && !PathPrefix(`/glitchtip`) && !PathPrefix(`/4gaboards`) && !PathPrefix(`/doska`) && !PathPrefix(`/poznote`) && !PathPrefix(`/atomiccrm`) && !PathPrefix(`/hoppscotch`) && !PathPrefix(`/librechat`) && !PathPrefix(`/crumbs`) && !PathPrefix(`/solidinvoice`) && !PathPrefix(`/graphite`) && !PathPrefix(`/mdbook`)"
       - "traefik.http.routers.portal.entrypoints=web"
       - "traefik.http.routers.portal.priority=1"
       - "traefik.http.routers.portal.service=portal"
@@ -1540,6 +1542,39 @@ services:
       - "traefik.http.routers.graphite.middlewares=common-token@docker,frame@docker"
       - "traefik.http.routers.graphite.service=graphite"
       - "traefik.http.services.graphite.loadbalancer.server.port=8080"
+    restart: unless-stopped
+
+  mdbook-client:
+    image: node:22-bookworm-slim
+    container_name: common-mdbook-client
+    entrypoint: ["node", "/opt/commonauth/client.js"]
+    volumes:
+      - ./apps/mdbook/client.js:/opt/commonauth/client.js:ro
+      - ./apps/mdbook/client.json:/opt/commonauth/client.json:ro
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    restart: "no"
+
+  mdbook:
+    build: ./apps/mdbook
+    image: common-mdbook
+    container_name: common-mdbook
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/mdbook/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=common-net"
+      - "traefik.http.routers.mdbook.rule=Host(`common.localhost`) && PathPrefix(`/mdbook`)"
+      - "traefik.http.routers.mdbook.entrypoints=web"
+      - "traefik.http.routers.mdbook.priority=50"
+      - "traefik.http.routers.mdbook.middlewares=common-token@docker,frame@docker"
+      - "traefik.http.routers.mdbook.service=mdbook"
+      - "traefik.http.services.mdbook.loadbalancer.server.port=8080"
     restart: unless-stopped
 
 networks:

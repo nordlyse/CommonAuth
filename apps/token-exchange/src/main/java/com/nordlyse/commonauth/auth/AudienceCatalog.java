@@ -25,7 +25,8 @@ public class AudienceCatalog {
             new Audience("librechat", "LibreChat", "/librechat/", "http://librechat:3080"),
             new Audience("crumbs", "Crumbs", "/crumbs/", "http://crumbs:3000"),
             new Audience("solidinvoice", "SolidInvoice", "/solidinvoice/", "http://solidinvoice-gate:8080/solidinvoice"),
-            new Audience("graphite", "Graphite", "/graphite/", "http://graphite:8080/graphite")
+            new Audience("graphite", "Graphite", "/graphite/", "http://graphite:8080/graphite"),
+            new Audience("mdbook", "mdBook", "/mdbook/", "http://mdbook:8080/mdbook")
     );
 
     public List<Audience> all() {
@@ -92,6 +93,9 @@ public class AudienceCatalog {
         }
         if (path.equals("/graphite") || path.startsWith("/graphite/")) {
             return find("graphite");
+        }
+        if (path.equals("/mdbook") || path.startsWith("/mdbook/")) {
+            return find("mdbook");
         }
         return Optional.empty();
     }

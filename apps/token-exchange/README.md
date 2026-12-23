@@ -22,7 +22,7 @@ Keycloak clients in realm `common`:
 | --- | --- |
 | `portal` | The one browser sign-in. Standard authorization code. Secret `portal-secret`. |
 | `exchange` | Server-side token exchange only. No browser login. Secret `exchange-secret`. |
-| `sharkord`, `crm`, `clearflask`, `alexandrie`, `mentingo`, `meerkat`, `videocall`, `glitchtip`, `4gaboards`, `doska`, `poznote`, `atomiccrm`, `hoppscotch`, `librechat`, `crumbs`, `solidinvoice`, `graphite` | Audience of an exchanged access token. One client per app. |
+| `sharkord`, `crm`, `clearflask`, `alexandrie`, `mentingo`, `meerkat`, `videocall`, `glitchtip`, `4gaboards`, `doska`, `poznote`, `atomiccrm`, `hoppscotch`, `librechat`, `crumbs`, `solidinvoice`, `graphite`, `mdbook` | Audience of an exchanged access token. One client per app. |
 
 ## One sign-in
 
@@ -137,13 +137,14 @@ A held app token is reused until 15 seconds before its expiry. If the portal acc
 | `/crumbs` | `crumbs` | Bearer token for client `crumbs` | `http://crumbs:3000` |
 | `/solidinvoice` | `solidinvoice` | Bearer token for client `solidinvoice` | `http://solidinvoice-gate:8080/solidinvoice` |
 | `/graphite` | `graphite` | Bearer token for client `graphite` | `http://graphite:8080/graphite` |
+| `/mdbook` | `mdbook` | Bearer token for client `mdbook` | `http://mdbook:8080/mdbook` |
 | anything else | none | no exchanged token |  |
 
 The browser service worker (`prefix-scope.js`) keeps an app iframe's requests under that app's prefix, so Traefik still selects the matching audience.
 
 ## What each app does with the token
 
-Traefik adds the exchanged Bearer token on the way in. Most apps do not read that header to open their own screen. `home.html` starts a second, app-local session before the iframe loads, or opens the app's Keycloak sign-in. The portal session only decides *who* is signed in at Keycloak. The app session is what the app UI trusts. Graphite has no app session. The portal session is what opens `/graphite/`.
+Traefik adds the exchanged Bearer token on the way in. Most apps do not read that header to open their own screen. `home.html` starts a second, app-local session before the iframe loads, or opens the app's Keycloak sign-in. The portal session only decides *who* is signed in at Keycloak. The app session is what the app UI trusts. Graphite and mdBook have no app session. The portal session is what opens `/graphite/` and `/mdbook/`.
 
 ```mermaid
 flowchart TD
@@ -181,6 +182,7 @@ flowchart TD
 | Crumbs | `crumbs` | Crumbs session cookie after the Keycloak OIDC round trip |
 | SolidInvoice | `solidinvoice` | Native SolidInvoice cookies kept on the gate, checked on every request |
 | Graphite | `graphite` | No Graphite account. The portal session opens the editor |
+| mdBook | `mdbook` | No mdBook account. The portal session opens the book |
 
 `POST /exchange/forward` can call an app from the server with the exchanged Bearer token. The home page does not use that endpoint. The iframe path above is the one in use.
 

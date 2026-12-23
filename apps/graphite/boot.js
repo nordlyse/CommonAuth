@@ -22,6 +22,7 @@
     "/librechat",
     "/crumbs",
     "/solidinvoice",
+    "/mdbook",
     "/prefix-scope.js"
   ];
 
