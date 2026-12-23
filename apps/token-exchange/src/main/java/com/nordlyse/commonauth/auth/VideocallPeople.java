@@ -41,13 +41,13 @@ public class VideocallPeople {
         this.http = http;
     }
 
-    public synchronized List<PersonView> list(String selfEmail) {
+    public synchronized List<PersonView> list(String viewerEmail) {
         refreshDirectory();
         long now = System.currentTimeMillis();
-        String self = normalize(selfEmail);
+        String viewer = normalize(viewerEmail);
         List<PersonView> people = new ArrayList<>();
         for (Person person : directory) {
-            if (person.email().equals(self)) {
+            if (person.email().equals(viewer)) {
                 continue;
             }
             Seen mark = seen.get(person.email());
@@ -64,10 +64,10 @@ public class VideocallPeople {
     public synchronized List<CallView> callsFor(String email) {
         long now = System.currentTimeMillis();
         calls.removeIf(call -> now - call.at() > CALL_MS);
-        String self = normalize(email);
+        String viewer = normalize(email);
         List<CallView> open = new ArrayList<>();
         for (Call call : calls) {
-            if (call.toEmail().equals(self)) {
+            if (call.toEmail().equals(viewer)) {
                 open.add(new CallView(call.meetingId(), call.fromEmail(), call.fromName()));
             }
         }

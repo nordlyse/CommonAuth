@@ -17,7 +17,7 @@ The first image build downloads the official mdBook `0.5.4` binary and builds th
 
 ## Sign-in
 
-Traefik sends `/mdbook` through `common-token`. Without a portal session the book does not open. mdBook does not keep its own login cookie. `mdbook-client` adds the Keycloak `mdbook` client on an existing realm.
+Traefik sends `/mdbook` through `common-token`. Without a portal session the book does not open. mdBook does not keep a login cookie. `mdbook-client` adds the Keycloak `mdbook` client on an existing realm.
 
 The boot script leaves a service worker registration unused so the portal worker can keep repairing prefixes. Root paths stay under `/mdbook`.
 
@@ -27,4 +27,4 @@ The book and the mdBook reader interface are English. mdBook does not ship trans
 
 ## Licence
 
-mdBook is MPL-2.0. The nginx image that serves the built pages is BSD-2-Clause.
+mdBook is MPL-2.0. The nginx image that serves the built pages is BSD-2-Clause. Each licence stays with the piece it covers. People who use this host are responsible for that use.

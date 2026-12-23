@@ -4,9 +4,9 @@ Follow this list so a person who is already signed in on the portal can open a n
 
 Order matters. A later step does not work until the one above it is done. Below, `{id}` is the client and button name (`meerkat`), and `{prefix}` is the browser path (`/meerkat`).
 
-The shared token lives in Keycloak. The portal session is the `common_session` cookie, and that cookie is not a JWT. When the button is pressed, token-exchange signs the portal token again for the `{id}` audience. Traefik puts that Bearer value on the application request. Many applications do not treat this Bearer value as their own session. The application builds its own account and its own cookie from `sub`, `preferred_username`, and `email`. Those user fields stay the same from one application to the next. The field that changes per application is `azp`.
+The shared token lives in Keycloak. The portal session is the `common_session` cookie, and that cookie is not a JWT. When the button is pressed, token-exchange signs the portal token again for the `{id}` audience. Traefik puts that Bearer value on the application request. Many applications do not treat this Bearer value as the application session. The application builds a local account and a local cookie from `sub`, `preferred_username`, and `email`. Those user fields stay the same from one application to the next. The field that changes per application is `azp`.
 
-The licence must be MIT or Apache-2.0. `KC_HOSTNAME` stays `http://common.localhost/auth`.
+The licence must be MIT or Apache-2.0. mdBook on this host is MPL-2.0 and stays because this host serves that application. `KC_HOSTNAME` stays `http://common.localhost/auth`. People who use this host are responsible for that use.
 
 ## 1. Identity and address
 
@@ -59,11 +59,11 @@ Add a separate router for the application.
 
 ## 5. Reflect the same user in the application
 
-One of the two paths is enough. Use the one the application's own sign-in speaks.
+One of the two paths is enough. Use the one the application sign-in speaks.
 
-### A. The application's own sign-in call
+### A. The application sign-in call
 
-Sharkord, CRM, ClearFlask, Alexandrie, and Mentingo use this path. On a button press, `entryUrl` in `home.html` calls the application's sign-in address with the email and display name from the session. The application stores its own cookie or local record. The iframe then opens `{prefix}/`.
+Sharkord, CRM, ClearFlask, Alexandrie, and Mentingo use this path. On a button press, `entryUrl` in `home.html` calls the application's sign-in address with the email and display name from the session. The application stores a local cookie or local record. The iframe then opens `{prefix}/`.
 
 The sign-in call differs per application API. What stays common is that a second password form does not open, and the account is the person in the portal session.
 
@@ -87,7 +87,7 @@ The proxy does this:
 
 1. Strips the `{prefix}/` prefix and forwards the request to the application.
 2. Moves the `Set-Cookie` path under `{prefix}`. Otherwise the state cookie is stored on the root path and the return request does not send it.
-3. Rewrites the internal port and the root path inside `Location` to `http://common.localhost{prefix}/`. The application's own nginx can write the redirect with the port it listens on. `absolute_redirect off` and `port_in_redirect off` keep that port off the public address.
+3. Rewrites the internal port and the root path inside `Location` to `http://common.localhost{prefix}/`. The application nginx can write the redirect with the port it listens on. `absolute_redirect off` and `port_in_redirect off` keep that port off the public address.
 4. Hides `X-Frame-Options: DENY` and `frame-ancestors 'none'`.
 5. If the application uses root paths such as `/static` or `/api`, rewrites those addresses in the HTML under `{prefix}` and adds a small script at the start of the page. The script moves the shell address back to the root path, and rewrites remaining root addresses inside `fetch` and `XMLHttpRequest` under `{prefix}`. The upstream `ETag` is not forwarded. Otherwise the browser receives 304 and keeps the old copy of a page whose body changed.
 

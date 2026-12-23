@@ -42,7 +42,7 @@ The machine publishes port `80`. Traefik listens there and forwards each path to
 | Graphite | [http://common.localhost/graphite/](http://common.localhost/graphite/) | `8080` | Graphics editor. The portal session opens it. Graphite has no account form. Documents stay in the browser. Setup notes are in `apps/graphite/README.md` |
 | mdBook | [http://common.localhost/mdbook/](http://common.localhost/mdbook/) | `8080` | Markdown book. The portal session opens it. mdBook has no account form. Setup notes are in `apps/mdbook/README.md` |
 
-Meerkat, Videocall, GlitchTip, 4ga Boards, Doska, Poznote, Hoppscotch, LibreChat, and Crumbs keep their own session cookie after sign-in. SolidInvoice keeps its native session cookies on the server, not in the browser, and checks the CommonAuth identity on every request. Its [setup notes](apps/solidinvoice/README.md) explain the integration. Graphite has no application account. The portal session is what opens it, and its [setup notes](apps/graphite/README.md) describe that. mdBook also has no application account. The portal session is what opens it, and its [setup notes](apps/mdbook/README.md) describe that. The steps for another system are in `apps/token-exchange/add-an-app.md`.
+Meerkat, Videocall, GlitchTip, 4ga Boards, Doska, Poznote, Hoppscotch, LibreChat, and Crumbs keep a session cookie of that system after sign-in. SolidInvoice keeps its native session cookies on the server, not in the browser, and checks the CommonAuth identity on every request. Its [setup notes](apps/solidinvoice/README.md) explain the integration. Graphite has no application account. The portal session is what opens it, and its [setup notes](apps/graphite/README.md) describe that. mdBook also has no application account. The portal session is what opens it, and its [setup notes](apps/mdbook/README.md) describe that. The steps for another system are in `apps/token-exchange/add-an-app.md`.
 
 Each system starts in the browser language when that system includes the language. If the language is missing, or the system cannot start in it, the system starts in English. SolidInvoice `3.1.4` ships English translations only, so it starts in English. Graphite ships an English interface, so it starts in English. Dates in its About dialog follow the browser locale. mdBook ships an English reader interface, so it starts in English.
 
@@ -71,7 +71,7 @@ Sharkord also publishes `40000/tcp` and `40000/udp` for voice.
 
 ## Licences
 
-Each application on this host is MIT or Apache-2.0, except mdBook.
+Each application on this host is MIT or Apache-2.0, except mdBook. Each licence stays with the piece it covers. People who use this host are responsible for that use.
 
 | Application | Licence |
 | --- | --- |
@@ -94,7 +94,7 @@ Each application on this host is MIT or Apache-2.0, except mdBook.
 | Graphite | MIT or Apache-2.0 |
 | mdBook | MPL-2.0 |
 
-Keycloak, Traefik, Spring Boot, Maven, RustFS, MailHog, Bun, LocalStack, and FerretDB are MIT or Apache-2.0. FerretDB keeps LibreChat data on PostgreSQL. The DocumentDB extension inside that image is MIT.
+Keycloak, Traefik, Spring Boot, Maven, RustFS, MailHog, Bun, LocalStack `0.14.3`, FerretDB, NATS, GoTrue, PostgREST, Node.js, and the AWS CLI are MIT or Apache-2.0. FerretDB keeps LibreChat data on PostgreSQL. The DocumentDB extension inside that image is MIT.
 
 These pieces are not MIT or Apache-2.0. They stay because the selected systems do not run without them:
 
@@ -108,6 +108,7 @@ These pieces are not MIT or Apache-2.0. They stay because the selected systems d
 | MySQL 8.0 | GPL-2.0 | Alexandrie. Its server only opens a MySQL connection |
 | MariaDB 10.5 | GPL-2.0 | ClearFlask search. DynamoDB and S3 run on LocalStack |
 | Graphite branding icons | Graphite Branding License | Official Graphite builds include those icons. The editor software stays MIT or Apache-2.0 |
+| mdBook | MPL-2.0 | The Markdown book builder. It stays because this host serves that application |
 
 ## Repository
 

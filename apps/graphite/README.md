@@ -17,7 +17,7 @@ The first image build downloads the official static files. The GitHub `latest-st
 
 ## Sign-in
 
-Traefik sends `/graphite` through `common-token`. Without a portal session the editor does not open. Graphite does not keep its own login cookie. `graphite-client` adds the Keycloak `graphite` client on an existing realm.
+Traefik sends `/graphite` through `common-token`. Without a portal session the editor does not open. Graphite does not keep a login cookie. `graphite-client` adds the Keycloak `graphite` client on an existing realm.
 
 Graphite would register a service worker for `/`. The boot script leaves that registration unused so the portal worker can keep repairing prefixes. Root paths such as `/assets` and `/demo-artwork` stay under `/graphite`.
 
@@ -27,4 +27,4 @@ The editor interface is English. Dates in the About dialog follow the browser lo
 
 ## Licence
 
-The editor software is MIT or Apache-2.0. Official Graphite builds also include branding icons. Those icons stay under the Graphite Branding License and are redistributed only as part of the unmodified official editor.
+The editor software is MIT or Apache-2.0. Official Graphite builds also include branding icons. Those icons stay under the Graphite Branding License and are redistributed only as part of the unmodified official editor. Each licence stays with the piece it covers. People who use this host are responsible for that use.

@@ -2,7 +2,7 @@
 
 Short list. The detail is in `apps/token-exchange/add-an-app.md`. The Turkish copy is `apps/token-exchange/yeni-uygulama-checklist.md`.
 
-`{id}` is the button and client name (`meerkat`). `{prefix}` is the browser path (`/meerkat`). Keep the order. The licence is MIT or Apache-2.0. `KC_HOSTNAME` stays as it is.
+`{id}` is the button and client name (`meerkat`). `{prefix}` is the browser path (`/meerkat`). Keep the order. The licence is MIT or Apache-2.0. mdBook on this host is MPL-2.0. `KC_HOSTNAME` stays as it is. People who use this host are responsible for that use.
 
 ## Preparation
 
@@ -33,7 +33,7 @@ Short list. The detail is in `apps/token-exchange/add-an-app.md`. The Turkish co
 
 Mark one.
 
-- [ ] A: the `home.html` sign-in call stores the application's own cookie from the portal email and name. The iframe then opens `{prefix}/`.
+- [ ] A: the `home.html` sign-in call stores a local application cookie from the portal email and name. The iframe then opens `{prefix}/`.
 - [ ] B: the iframe goes straight to the OIDC sign-in. Keycloak does not ask for a password. The account is stored from `oidc_subject`, otherwise the email, otherwise `preferred_username`.
 
 ## Prefix

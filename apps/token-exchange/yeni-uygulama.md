@@ -6,7 +6,7 @@ Sıra önemlidir. Üstteki adım bitmeden alttaki çalışmaz. Aşağıda `{id}`
 
 Ortak jeton Keycloak’tadır. Portal oturumu `common_session` çerezidir; bu çerez JWT değildir. Düğmeye basınca token-exchange, portal jetonunu `{id}` audience’ı için yeniden imzalar. Traefik bu Bearer değerini uygulamanın isteğine koyar. Birçok uygulama bu Bearer’ı kendi oturumu saymaz. Uygulama, jetonun `sub`, `preferred_username` ve `email` alanlarından kendi hesabını ve kendi çerezini türetir. Kullanıcı alanları uygulamadan uygulamaya değişmez. Uygulamaya göre değişen alan `azp` değeridir.
 
-Lisans MIT veya Apache-2.0 olmalıdır. `KC_HOSTNAME` değeri `http://common.localhost/auth` olarak kalır.
+Lisans MIT veya Apache-2.0 olmalıdır. Bu hosttaki mdBook MPL-2.0 lisanslıdır ve bu host o uygulamayı sunduğu için durur. `KC_HOSTNAME` değeri `http://common.localhost/auth` olarak kalır. Bu hostu kullanan kişi o kullanımdan sorumludur.
 
 ## 1. Kimlik ve adres
 

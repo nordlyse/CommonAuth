@@ -2,7 +2,7 @@
 
 Kısa liste. Ayrıntı `apps/token-exchange/yeni-uygulama.md` içindedir. İngilizcesi `apps/token-exchange/add-an-app-checklist.md` dosyasındadır.
 
-`{id}` düğme ve istemci adıdır (`meerkat`). `{onek}` tarayıcı yoludur (`/meerkat`). Sırayı bozma. Lisans MIT veya Apache-2.0. `KC_HOSTNAME` değişmez.
+`{id}` düğme ve istemci adıdır (`meerkat`). `{onek}` tarayıcı yoludur (`/meerkat`). Sırayı bozma. Lisans MIT veya Apache-2.0. Bu hosttaki mdBook MPL-2.0 lisanslıdır. `KC_HOSTNAME` değişmez. Bu hostu kullanan kişi o kullanımdan sorumludur.
 
 ## Hazırlık
 

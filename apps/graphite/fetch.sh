@@ -14,7 +14,7 @@ download() {
   curl -fsSL -A "$agent" "$url" -o "$out"
 }
 
-# Prefer the official self-hosted zip when the release still publishes it.
+# Prefer the official zip for a separate host when the release still publishes it.
 if curl -fsSL -A "$agent" -o /tmp/graphite-self-hosted-build.zip \
   "https://github.com/GraphiteEditor/Graphite/releases/download/latest-stable/graphite-self-hosted-build.zip"; then
   unzip -q /tmp/graphite-self-hosted-build.zip -d /tmp/graphite-zip
@@ -48,7 +48,7 @@ if [ -z "$wasm" ] || [ ! -s "$wasm" ]; then
   exit 1
 fi
 
-# The hosted editor injects analytics. The official self-hosted zip leaves that tag empty.
+# The hosted editor injects analytics. The official zip for a separate host leaves that tag empty.
 sed -i 's|<script defer data-domain="editor.graphite.art"[^>]*></script>||' "$dest/index.html"
 
 download "https://raw.githubusercontent.com/GraphiteEditor/Graphite/master/LICENSE-MIT" "$dest/LICENSE-MIT"

@@ -1,6 +1,6 @@
 # SolidInvoice
 
-[SolidInvoice](https://solidinvoice.co/) is an MIT-licensed invoicing application. CommonAuth pins `solidinvoice/solidinvoice:3.1.4` and serves its native interface at [http://common.localhost/solidinvoice/](http://common.localhost/solidinvoice/). The application is not replaced by a demo page.
+[SolidInvoice](https://solidinvoice.co/) is an MIT-licensed invoicing application. CommonAuth pins `solidinvoice/solidinvoice:3.1.4` and serves its native interface at [http://common.localhost/solidinvoice/](http://common.localhost/solidinvoice/). The application is not replaced by a demo page. Each licence stays with the piece it covers. People who use this host are responsible for that use.
 
 ## Start and open
 

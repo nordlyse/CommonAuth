@@ -1,6 +1,6 @@
 # Token exchange
 
-The portal signs a person in once with Keycloak. Each app on `http://common.localhost` then receives its own access token. The browser never holds those tokens. It only holds a session cookie. The Java service in this folder asks Keycloak to exchange the portal token for an app token, and Traefik attaches that app token to the request.
+The portal signs a person in once with Keycloak. Each app on `http://common.localhost` then receives a separate access token. The browser never holds those tokens. It only holds a session cookie. The Java service in this folder asks Keycloak to exchange the portal token for an app token, and Traefik attaches that app token to the request.
 
 ## Pieces
 
@@ -14,7 +14,7 @@ The portal signs a person in once with Keycloak. Each app on `http://common.loca
 | `ExchangeController` | Traefik `forwardAuth` target, plus a warm-up call and an optional forward call. |
 | `ExchangePermissionSetup` | On startup, allows the `exchange` client to exchange into each app client. |
 | Traefik middleware `common-token` | Calls `GET /exchange/authorize` and copies the `Authorization` header upstream. |
-| `home.html` | After the exchange is warmed, opens the app and starts that app's own session. |
+| `home.html` | After the exchange is warmed, opens the app and starts that app's local session. |
 
 Keycloak clients in realm `common`:
 
@@ -144,7 +144,7 @@ The browser service worker (`prefix-scope.js`) keeps an app iframe's requests un
 
 ## What each app does with the token
 
-Traefik adds the exchanged Bearer token on the way in. Most apps do not read that header to open their own screen. `home.html` starts a second, app-local session before the iframe loads, or opens the app's Keycloak sign-in. The portal session only decides *who* is signed in at Keycloak. The app session is what the app UI trusts. Graphite and mdBook have no app session. The portal session is what opens `/graphite/` and `/mdbook/`.
+Traefik adds the exchanged Bearer token on the way in. Most apps do not read that header to open the application screen. `home.html` starts a second, app-local session before the iframe loads, or opens the app's Keycloak sign-in. The portal session only decides *who* is signed in at Keycloak. The app session is what the app UI trusts. Graphite and mdBook have no app session. The portal session is what opens `/graphite/` and `/mdbook/`.
 
 ```mermaid
 flowchart TD
@@ -165,7 +165,7 @@ flowchart TD
 
 | App | Exchanged Keycloak audience | Session the UI actually uses |
 | --- | --- | --- |
-| Sharkord | `sharkord` | Sharkord's own login token in `localStorage` |
+| Sharkord | `sharkord` | Sharkord login token in `localStorage` |
 | CRM | `crm` | CRM SSO redirect URL returned by its sign-in call |
 | ClearFlask | `clearflask` | ClearFlask account cookie from its admin login |
 | Alexandrie | `alexandrie` | Alexandrie `Authorization` cookie plus `isLoggedIn` in IndexedDB |
@@ -176,7 +176,7 @@ flowchart TD
 | 4ga Boards | `4gaboards` | Boards session cookie after the Keycloak OIDC round trip |
 | Doska | `doska` | Doska session cookie after the Keycloak OIDC round trip |
 | Poznote | `poznote` | Poznote session cookie after the Keycloak OIDC round trip |
-| Atomic CRM | `atomiccrm` | Atomic CRM token in `localStorage` from its own sign-in call |
+| Atomic CRM | `atomiccrm` | Atomic CRM token in `localStorage` from the Atomic CRM sign-in call |
 | Hoppscotch | `hoppscotch` | Hoppscotch session cookie after the gate issues a login token |
 | LibreChat | `librechat` | LibreChat session cookie after the Keycloak OpenID round trip |
 | Crumbs | `crumbs` | Crumbs session cookie after the Keycloak OIDC round trip |
